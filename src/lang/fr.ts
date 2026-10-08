@@ -17,7 +17,6 @@ export const fr = {
     // Créer un Style
     'add_status_title': 'Créer un nouveau style',
     'add_status_desc': 'Définissez des couleurs et icônes personnalisées pour vos étiquettes.',
-    'add_status_button': 'Créer un style',
 
     // Liste des Styles
     'new_status_name': 'Nouveau style',

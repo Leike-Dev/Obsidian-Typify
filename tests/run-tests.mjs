@@ -28,6 +28,12 @@ const testMocks = {
                     close() {}
                 }
                 export class SettingGroup {}
+                export class SettingPage {
+                    constructor() {
+                        this.containerEl = { empty() {}, removeClass() {} };
+                    }
+                    hide() {}
+                }
                 export class ButtonComponent {}
                 export class FuzzySuggestModal {
                     constructor(app) { this.app = app; }

@@ -17,7 +17,6 @@ export const ptBR = {
     // Criar Estilo
     'add_status_title': 'Crie um novo estilo',
     'add_status_desc': 'Defina cores e ícones personalizados para suas tags.',
-    'add_status_button': 'Criar estilo',
 
     // Lista de Estilos
     'new_status_name': 'Novo estilo',

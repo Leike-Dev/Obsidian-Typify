@@ -17,7 +17,6 @@ export const zhCN = {
     // 创建样式
     'add_status_title': '创建新样式',
     'add_status_desc': '为你的标签定义自定义颜色和图标。',
-    'add_status_button': '创建样式',
 
     // 样式列表
     'new_status_name': '新样式',

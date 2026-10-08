@@ -1,5 +1,5 @@
 import { PluginSettingTab, App, Setting, Notice, SettingDefinitionItem, setIcon } from 'obsidian';
-import { StyleEditorModal } from './ui/StyleEditorModal';
+import { StyleEditorPage } from './ui/StyleEditorPage';
 import { StyleManagerPage } from './ui/StyleManagerPage';
 import { ExportSettingsModal } from './ui/ExportSettingsModal';
 import { ImportSettingsModal } from './ui/ImportSettingsModal';
@@ -141,16 +141,10 @@ export class CustomStatusIconsSettingTab extends PluginSettingTab {
             items: [
                 // Add Status
                 {
+                    type: 'page' as const,
                     name: t('add_status_title'),
                     desc: t('add_status_desc'),
-                    render: (setting: Setting) => {
-                        setting.addButton(button => button
-                            .setButtonText(t('add_status_button'))
-                            .setCta()
-                            .onClick(() => {
-                                new StyleEditorModal(this.app, this.plugin, () => { this.update(); }).open();
-                            }));
-                    }
+                    page: () => new StyleEditorPage(this.app, this.plugin)
                 },
                 // Manage Styles
                 {

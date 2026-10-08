@@ -68,20 +68,20 @@ body.typify-compat-minimal .bases-view .bases-cards-container .bases-cards-prope
    -------------------------------------------------------------------------- */
 
 /* Place label and control on separate lines for the 5 marked settings */
-body.is-phone .modal-content.typify-editor-modal .setting-item.typify-stack-on-phone {
+body.is-phone .typify-editor-form.typify-editor-modal .setting-item.typify-stack-on-phone {
     flex-direction: column;
     flex-wrap: nowrap;
     align-items: stretch;
     gap: var(--typify-space-stack-gap);
 }
 
-body.is-phone .modal-content.typify-editor-modal .setting-item.typify-stack-on-phone .setting-item-info {
+body.is-phone .typify-editor-form.typify-editor-modal .setting-item.typify-stack-on-phone .setting-item-info {
     flex: 0 0 auto;
     width: 100%;
     min-width: 0;
 }
 
-body.is-phone .modal-content.typify-editor-modal .setting-item.typify-stack-on-phone .setting-item-control {
+body.is-phone .typify-editor-form.typify-editor-modal .setting-item.typify-stack-on-phone .setting-item-control {
     flex: 0 0 auto;
     width: 100%;
     margin-block-start: 0;
@@ -102,14 +102,14 @@ body.is-phone {
 
 /* Spacers are only needed on desktop/tablet; on phone the section class
    provides the vertical distance between groups. */
-body.is-phone .modal-content.typify-editor-modal .typify-spacer {
+body.is-phone .typify-editor-form.typify-editor-modal .typify-spacer {
     display: none;
 }
 
 /* Uniform top distance for Design, Behavior, and Preview headings.
    Increased specificity avoids !important while overcoming Obsidian native
    mobile rules (which fail due to the hidden spacer breaking sibling selectors). */
-body.is-phone div.modal-content.typify-editor-modal div.typify-editor-section,
-body.is-phone div.modal-content.typify-editor-modal div.typify-editor-section>.setting-item-heading {
+body.is-phone div.typify-editor-form.typify-editor-modal div.typify-editor-section,
+body.is-phone div.typify-editor-form.typify-editor-modal div.typify-editor-section>.setting-item-heading {
     margin-top: var(--typify-space-heading-above);
 }

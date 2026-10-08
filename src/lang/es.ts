@@ -17,7 +17,6 @@ export const es = {
     // Crear Estilo
     'add_status_title': 'Crear un nuevo estilo',
     'add_status_desc': 'Define colores e íconos personalizados para tus etiquetas.',
-    'add_status_button': 'Crear estilo',
 
     // Lista de Estilos
     'new_status_name': 'Nuevo estilo',

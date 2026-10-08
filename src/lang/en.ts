@@ -17,7 +17,6 @@ export const en = {
     // Create Style
     'add_status_title': 'Create a new style',
     'add_status_desc': 'Define custom colors and icons for your tags.',
-    'add_status_button': 'Create style',
 
     // Styles List
     'new_status_name': 'New style',

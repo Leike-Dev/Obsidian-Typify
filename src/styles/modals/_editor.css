@@ -6,21 +6,21 @@
  * ========================================================================== */
 
 /* Remove borders between setting items inside editor modal */
-.modal-content.typify-editor-modal .setting-item,
-.modal-content.typify-editor-modal .setting-item+.setting-item,
-.modal-content.typify-editor-modal .setting-item:not(:first-child) {
+.typify-editor-form.typify-editor-modal .setting-item,
+.typify-editor-form.typify-editor-modal .setting-item+.setting-item,
+.typify-editor-form.typify-editor-modal .setting-item:not(:first-child) {
     border: none;
     border-top: none;
 }
 
-.modal-content.typify-editor-modal .setting-item-name,
+.typify-editor-form.typify-editor-modal .setting-item-name,
 .modal-content.typify-palette-modal .setting-item-name {
     font-weight: 500;
     font-size: var(--font-ui-small);
     color: var(--text-normal);
 }
 
-.modal-content.typify-editor-modal .setting-item-heading .setting-item-name,
+.typify-editor-form.typify-editor-modal .setting-item-heading .setting-item-name,
 .modal-content.typify-palette-modal .setting-item-heading .setting-item-name {
     color: var(--setting-group-heading-color);
     font-size: var(--setting-group-heading-size);
@@ -37,18 +37,29 @@
 }
 
 /* Responsive Settings for the Modal */
-.modal-content.typify-editor-modal .setting-item {
+.typify-editor-form.typify-editor-modal .setting-item {
     flex-wrap: wrap;
     gap: 12px;
 }
 
+/* The fixed horizontal basis belongs only to the standalone modal.
+   Settings pages control their own row/column layout, so they must retain
+   Obsidian's intrinsic sizing instead of inheriting a 200px column height. */
 .modal-content.typify-editor-modal .setting-item-info {
     flex: 1 1 200px;
     min-width: 120px;
 }
 
-.modal-content.typify-editor-modal .setting-item-control {
+.typify-editor-form.typify-editor-modal .setting-item-control {
     flex: 0 0 auto;
     justify-content: flex-end;
     max-width: 100%;
+}
+
+.typify-editor-form .typify-editor-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--size-4-2);
+    margin-top: var(--size-4-4);
 }
