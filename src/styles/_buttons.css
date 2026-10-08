@@ -9,7 +9,7 @@
 /* Global selectors for plugin modals and settings panel */
 .typify-settings-container button:not(.mod-cta):not(.mod-warning):not(.mod-destructive):not(.clickable-icon),
 .typify-editor-modal button:not(.mod-cta):not(.mod-warning):not(.mod-destructive):not(.clickable-icon),
-.typify-palette-modal button:not(.mod-cta):not(.mod-warning):not(.mod-destructive):not(.clickable-icon),
+.typify-palette-page button:not(.mod-cta):not(.mod-warning):not(.mod-destructive):not(.clickable-icon),
 .typify-manager-modal button:not(.mod-cta):not(.mod-warning):not(.mod-destructive):not(.clickable-icon),
 .typify-import-modal button:not(.mod-cta):not(.mod-warning):not(.mod-destructive):not(.clickable-icon),
 .typify-export-modal button:not(.mod-cta):not(.mod-warning):not(.mod-destructive):not(.clickable-icon),
@@ -20,7 +20,7 @@
 
 .typify-settings-container button:not(.mod-cta):not(.mod-warning):not(.mod-destructive):not(.clickable-icon):hover,
 .typify-editor-modal button:not(.mod-cta):not(.mod-warning):not(.mod-destructive):not(.clickable-icon):hover,
-.typify-palette-modal button:not(.mod-cta):not(.mod-warning):not(.mod-destructive):not(.clickable-icon):hover,
+.typify-palette-page button:not(.mod-cta):not(.mod-warning):not(.mod-destructive):not(.clickable-icon):hover,
 .typify-manager-modal button:not(.mod-cta):not(.mod-warning):not(.mod-destructive):not(.clickable-icon):hover,
 .typify-import-modal button:not(.mod-cta):not(.mod-warning):not(.mod-destructive):not(.clickable-icon):hover,
 .typify-export-modal button:not(.mod-cta):not(.mod-warning):not(.mod-destructive):not(.clickable-icon):hover,
@@ -31,7 +31,7 @@
 /* Primary Buttons (Call to Action) */
 .typify-settings-container button.mod-cta,
 .typify-editor-modal button.mod-cta,
-.typify-palette-modal button.mod-cta,
+.typify-palette-page button.mod-cta,
 .typify-manager-modal button.mod-cta,
 .typify-import-modal button.mod-cta,
 .typify-export-modal button.mod-cta,
@@ -43,7 +43,7 @@
 
 .typify-settings-container button.mod-cta:hover,
 .typify-editor-modal button.mod-cta:hover,
-.typify-palette-modal button.mod-cta:hover,
+.typify-palette-page button.mod-cta:hover,
 .typify-manager-modal button.mod-cta:hover,
 .typify-import-modal button.mod-cta:hover,
 .typify-export-modal button.mod-cta:hover,
@@ -54,7 +54,7 @@
 /* Warning / Danger Buttons */
 .typify-settings-container button.mod-warning,
 .typify-editor-modal button.mod-warning,
-.typify-palette-modal button.mod-warning,
+.typify-palette-page button.mod-warning,
 .typify-manager-modal button.mod-warning,
 .typify-import-modal button.mod-warning,
 .typify-export-modal button.mod-warning,
@@ -66,7 +66,7 @@
 
 .typify-settings-container button.mod-warning:hover,
 .typify-editor-modal button.mod-warning:hover,
-.typify-palette-modal button.mod-warning:hover,
+.typify-palette-page button.mod-warning:hover,
 .typify-manager-modal button.mod-warning:hover,
 .typify-import-modal button.mod-warning:hover,
 .typify-export-modal button.mod-warning:hover,

@@ -3,7 +3,7 @@ import { StyleEditorPage } from './ui/StyleEditorPage';
 import { StyleManagerPage } from './ui/StyleManagerPage';
 import { ExportSettingsModal } from './ui/ExportSettingsModal';
 import { ImportSettingsModal } from './ui/ImportSettingsModal';
-import { PaletteModal } from './ui/PaletteModal';
+import { PalettePage } from './ui/PalettePage';
 import { FaviconsModal } from './ui/FaviconsModal';
 import { ChangelogModal } from './ui/ChangelogModal';
 import { NoticesModal } from './ui/NoticesModal';
@@ -293,16 +293,11 @@ export class CustomStatusIconsSettingTab extends PluginSettingTab {
             items: [
                 // Palette Manager
                 {
+                    type: 'page' as const,
                     name: t('palette_title'),
                     desc: t('palette_manager_desc'),
                     visible: () => this.plugin.settings.enableCustomPalette,
-                    render: (setting: Setting) => {
-                        setting.addButton(button => button
-                            .setButtonText(t('manage_styles_button'))
-                            .onClick(() => {
-                                new PaletteModal(this.app, this.plugin, () => { this.update(); }).open();
-                            }));
-                    }
+                    page: () => new PalettePage(this.plugin)
                 },
 
                 // Favicon Manager

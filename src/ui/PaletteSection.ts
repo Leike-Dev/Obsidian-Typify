@@ -1,5 +1,5 @@
 // ============================================================================
-// PALETTE SECTION — Renders the palette manager inside the modal
+// PALETTE SECTION — Renders the palette manager inside a settings page
 // ============================================================================
 
 import { ColorComponent, ExtraButtonComponent, Notice, setIcon, SettingGroup } from 'obsidian';
@@ -86,8 +86,6 @@ export function renderPaletteSection(
     let generateBtnComponent: ExtraButtonComponent | null = null;
     let addAllBtnComponent: ExtraButtonComponent | null = null;
 
-    // Declare a reference to the strip to update it later
-    let swatchStrip: SwatchStrip | null = null;
     let refreshYourColors: () => void;
 
     // Preview box + Controls (custom DOM inside a Setting)
@@ -125,9 +123,9 @@ export function renderPaletteSection(
                 renderPreviewDots(previewBox, previewColors);
                 addAllBtnComponent?.setDisabled(true);
 
-                void plugin.saveSettings({}).then(() => {
-                    if (refreshYourColors) refreshYourColors();
-                });
+                // Update before persistence; a completed write must not redraw a hidden page.
+                refreshYourColors();
+                void plugin.saveSettings({});
             });
         addAllBtnComponent.extraSettingsEl.addClass('typify-palette-add-all-btn');
 
@@ -187,10 +185,8 @@ export function renderPaletteSection(
                     .setTooltip(t('palette_clear_tooltip'))
                     .onClick(() => {
                         palette.length = 0;
-                        void plugin.saveSettings({}).then(() => {
-                            if (swatchStrip) swatchStrip.setColors(palette);
-                            refreshYourColors();
-                        });
+                        refreshYourColors();
+                        void plugin.saveSettings({});
                     });
                 btn.extraSettingsEl.addClass('typify-palette-clear-btn');
             });
@@ -203,7 +199,7 @@ export function renderPaletteSection(
 
             const stripContainer = setting.settingEl.createDiv();
 
-            swatchStrip = new SwatchStrip(stripContainer, {
+            new SwatchStrip(stripContainer, {
                 colors: palette,
                 maxColors: MAX_PALETTE_COLORS,
                 onChange: (newColors) => {

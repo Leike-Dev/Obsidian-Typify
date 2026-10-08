@@ -6,9 +6,9 @@
  * ========================================================================== */
 
 /* Remove borders between setting items inside palette modal */
-.modal-content.typify-palette-modal .setting-item,
-.modal-content.typify-palette-modal .setting-item+.setting-item,
-.modal-content.typify-palette-modal .setting-item:not(:first-child) {
+.typify-palette-page .setting-item,
+.typify-palette-page .setting-item+.setting-item,
+.typify-palette-page .setting-item:not(:first-child) {
     border: none;
     border-top: none;
 }

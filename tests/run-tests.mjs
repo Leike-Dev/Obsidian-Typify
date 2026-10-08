@@ -27,7 +27,31 @@ const testMocks = {
                     constructor(app) { this.app = app; }
                     close() {}
                 }
-                export class SettingGroup {}
+                export class SettingGroup {
+                    constructor(el) {
+                        this.groupEl = el.createDiv();
+                        this.headingEl = this.groupEl.createDiv();
+                        this.listEl = this.groupEl.createDiv();
+                    }
+                    setHeading(value) {
+                        if (typeof value === 'object') this.headingEl.append(value);
+                        else this.headingEl.setText(value);
+                        return this;
+                    }
+                    addSetting(callback) {
+                        callback({ settingEl: this.listEl.createDiv() });
+                        return this;
+                    }
+                    addExtraButton(callback) {
+                        callback(new ExtraButtonComponent(this.headingEl));
+                        return this;
+                    }
+                }
+                export class ColorComponent {
+                    constructor(el) { this.inputEl = el.createEl('input'); }
+                    setValue(value) { this.inputEl.value = value; return this; }
+                    onChange(callback) { this.callback = callback; return this; }
+                }
                 export class SettingPage {
                     constructor() {
                         this.containerEl = { empty() {}, removeClass() {} };
@@ -41,10 +65,15 @@ const testMocks = {
                     setInstructions() { return this; }
                 }
                 export class ExtraButtonComponent {
-                    constructor(el) { this.el = el; }
+                    constructor(el) {
+                        this.el = el;
+                        this.extraSettingsEl = el.createDiv?.() ?? { addClass() {} };
+                        this.extraSettingsEl.component = this;
+                    }
                     setIcon() { return this; }
                     setTooltip() { return this; }
-                    onClick() { return this; }
+                    setDisabled(value) { this.disabled = value; return this; }
+                    onClick(callback) { this.callback = callback; return this; }
                 }
                 export class DropdownComponent { 
                     constructor(el) { this.selectEl = { empty: () => {}, createEl: () => ({}) }; }
@@ -105,6 +134,7 @@ try {
             'tests/style-value.test.mjs',
             'tests/batch-actions.test.mjs',
             'tests/style-editor.test.mjs',
+            'tests/palette-page.test.mjs',
             'tests/import-roundtrip.test.mjs',
             'tests/save-settings.test.mjs',
             'tests/i18n-keys.test.mjs',
