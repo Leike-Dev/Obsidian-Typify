@@ -14,6 +14,7 @@ import { FaviconsSection } from './FaviconsSection';
 export class FaviconsModal extends Modal {
     plugin: TypifyPlugin;
     private onClose_cb?: () => void;
+    private section: FaviconsSection | null = null;
 
     constructor(app: App, plugin: TypifyPlugin, onClose?: () => void) {
         super(app);
@@ -28,11 +29,14 @@ export class FaviconsModal extends Modal {
 
         this.setTitle(t('favicon_manager_title'));
 
-        // Render favicons content inside the modal
-        new FaviconsSection(this.app, this.plugin, contentEl).display();
+        this.section?.dispose();
+        this.section = new FaviconsSection(this.app, this.plugin, contentEl);
+        this.section.display();
     }
 
     onClose() {
+        this.section?.dispose();
+        this.section = null;
         const { contentEl } = this;
         contentEl.empty();
         this.onClose_cb?.();

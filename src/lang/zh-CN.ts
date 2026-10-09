@@ -89,7 +89,6 @@ export const zhCN = {
     'section_styles_title': '样式',
     'manage_styles_title': '管理样式',
     'manage_styles_desc': '编辑、排序或删除你的状态样式。',
-    'manage_styles_button': '管理',
 
     // 创建样式弹窗
     'create_style_title': '创建样式',

@@ -89,7 +89,6 @@ export const fr = {
     'section_styles_title': 'Styles',
     'manage_styles_title': 'Gérer les styles',
     'manage_styles_desc': 'Modifiez, réorganisez ou supprimez vos styles de statut.',
-    'manage_styles_button': 'Gérer',
 
     // Modal Créer un Style
     'create_style_title': 'Créer un style',

@@ -28,10 +28,13 @@
     align-items: center;
     gap: var(--size-4-2);
     flex-shrink: 0;
+    flex-wrap: wrap;
+    max-width: 100%;
 }
 
 .typify-favicon-provider-select {
     font-size: var(--font-ui-small);
+    max-width: 100%;
 }
 
 /* Mobile responsive toolbar */

@@ -92,7 +92,6 @@ export const ptBR = {
     'section_styles_title': 'Estilos',
     'manage_styles_title': 'Gerenciar estilos',
     'manage_styles_desc': 'Edite, reordene ou exclua seus estilos de status.',
-    'manage_styles_button': 'Gerenciar',
 
     // Create Style Modal
     'create_style_title': 'Criar estilo',

@@ -25,6 +25,8 @@ const testMocks = {
                 export class Notice {}
                 export class Modal {
                     constructor(app) { this.app = app; }
+                    open() {}
+                    setTitle(value) { this.title = value; }
                     close() {}
                 }
                 export class SettingGroup {
@@ -58,7 +60,12 @@ const testMocks = {
                     }
                     hide() {}
                 }
-                export class ButtonComponent {}
+                export class ButtonComponent {
+                    constructor(el) { this.buttonEl = el.createEl('button'); this.buttonEl.component = this; }
+                    setButtonText(value) { this.buttonEl.setText(value); return this; }
+                    setDisabled(value) { this.disabled = value; return this; }
+                    onClick(callback) { this.callback = callback; return this; }
+                }
                 export class FuzzySuggestModal {
                     constructor(app) { this.app = app; }
                     setPlaceholder() { return this; }
@@ -76,15 +83,17 @@ const testMocks = {
                     onClick(callback) { this.callback = callback; return this; }
                 }
                 export class DropdownComponent { 
-                    constructor(el) { this.selectEl = { empty: () => {}, createEl: () => ({}) }; }
-                    onChange() { return this; }
+                    constructor(el) { this.selectEl = { empty() {}, createEl: () => ({}), addClass() {}, setAttribute() {} }; }
+                    addOption() { return this; }
+                    onChange(callback) { this.callback = callback; return this; }
                     setValue() { return this; }
                 }
                 export class SearchComponent { 
                     constructor(el) { this.inputEl = { addClass: () => {} }; }
                     setPlaceholder() { return this; }
+                    setValue(value) { this.value = value; return this; }
                     onChange() { return this; }
-                    getValue() { return ''; }
+                    getValue() { return this.value ?? ''; }
                 }
             `,
             loader: 'js',
@@ -135,6 +144,7 @@ try {
             'tests/batch-actions.test.mjs',
             'tests/style-editor.test.mjs',
             'tests/palette-page.test.mjs',
+            'tests/favicons-view.test.mjs',
             'tests/import-roundtrip.test.mjs',
             'tests/save-settings.test.mjs',
             'tests/i18n-keys.test.mjs',

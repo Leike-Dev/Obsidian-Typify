@@ -4,7 +4,7 @@ import { StyleManagerPage } from './ui/StyleManagerPage';
 import { ExportSettingsModal } from './ui/ExportSettingsModal';
 import { ImportSettingsModal } from './ui/ImportSettingsModal';
 import { PalettePage } from './ui/PalettePage';
-import { FaviconsModal } from './ui/FaviconsModal';
+import { FaviconsPage } from './ui/FaviconsPage';
 import { ChangelogModal } from './ui/ChangelogModal';
 import { NoticesModal } from './ui/NoticesModal';
 import { PropertySuggest } from './ui/property-suggest';
@@ -302,16 +302,11 @@ export class CustomStatusIconsSettingTab extends PluginSettingTab {
 
                 // Favicon Manager
                 {
+                    type: 'page' as const,
                     name: t('favicon_manager_title'),
                     desc: t('favicon_manager_desc'),
                     visible: () => this.plugin.settings.enableFavicons,
-                    render: (setting: Setting) => {
-                        setting.addButton(button => button
-                            .setButtonText(t('manage_styles_button'))
-                            .onClick(() => {
-                                new FaviconsModal(this.app, this.plugin, () => { this.update(); }).open();
-                            }));
-                    }
+                    page: () => new FaviconsPage(this.app, this.plugin)
                 }
             ]
         });

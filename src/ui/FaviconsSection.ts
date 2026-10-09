@@ -8,6 +8,7 @@ export class FaviconsSection {
     containerEl: HTMLElement;
     private listContainer!: HTMLElement;
     private searchInput: string = '';
+    private disposed = false;
 
     constructor(app: App, plugin: TypifyPlugin, containerEl: HTMLElement) {
         this.app = app;
@@ -16,6 +17,7 @@ export class FaviconsSection {
     }
 
     display(): void {
+        if (this.disposed) return;
         this.containerEl.empty();
 
         const toolbarEl = this.containerEl.createDiv({ cls: 'typify-favicon-toolbar' });
@@ -23,6 +25,7 @@ export class FaviconsSection {
         // Search input (native component)
         const searchComponent = new SearchComponent(toolbarEl)
             .setPlaceholder(t('favicon_search_placeholder'))
+            .setValue(this.searchInput)
             .onChange(() => {
                 this.searchInput = searchComponent.getValue().trim().toLowerCase();
                 this.renderList();
@@ -66,8 +69,10 @@ export class FaviconsSection {
                     this.plugin.styleManager.buildCache();
                     if (this.plugin.domManager) this.plugin.domManager.reprocessAllPills();
 
-                    refreshAllBtn.setButtonText(t('favicon_refresh_all'));
-                    refreshAllBtn.setDisabled(false);
+                    if (!this.disposed) {
+                        refreshAllBtn.setButtonText(t('favicon_refresh_all'));
+                        refreshAllBtn.setDisabled(false);
+                    }
                     const failedCount = domains.length - count;
                     if (failedCount > 0) {
                         new Notice(t('favicon_refresh_partial').replace('{count}', String(count)).replace('{failed}', String(failedCount)));
@@ -82,7 +87,13 @@ export class FaviconsSection {
         this.renderList();
     }
 
+    /** Let initiated cache operations finish without redrawing a closed host. */
+    dispose(): void {
+        this.disposed = true;
+    }
+
     private renderList(): void {
+        if (this.disposed) return;
         /*
          * PERFORMANCE & MEMORY MANAGEMENT EXPLANATION:
          * 

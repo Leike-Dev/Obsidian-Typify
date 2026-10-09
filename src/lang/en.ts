@@ -92,7 +92,6 @@ export const en = {
     'section_styles_title': 'Styles',
     'manage_styles_title': 'Manage styles',
     'manage_styles_desc': 'Edit, reorder, or delete your status styles.',
-    'manage_styles_button': 'Manage',
 
     // Create Style Modal
     'create_style_title': 'Create style',

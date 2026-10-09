@@ -89,7 +89,6 @@ export const es = {
     'section_styles_title': 'Estilos',
     'manage_styles_title': 'Gestionar estilos',
     'manage_styles_desc': 'Edita, reordena o elimina tus estilos de estado.',
-    'manage_styles_button': 'Gestionar',
 
     // Modal Crear Estilo
     'create_style_title': 'Crear estilo',
