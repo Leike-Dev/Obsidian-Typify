@@ -29,6 +29,18 @@ const testMocks = {
                     setTitle(value) { this.title = value; }
                     close() {}
                 }
+                export class Setting {
+                    constructor(el) {
+                        this.settingEl = el.createDiv({ cls: 'setting-item' });
+                        this.infoEl = this.settingEl.createDiv({ cls: 'setting-item-info' });
+                        this.nameEl = this.infoEl.createDiv({ cls: 'setting-item-name' });
+                        this.descEl = this.infoEl.createDiv({ cls: 'setting-item-description' });
+                        this.controlEl = this.settingEl.createDiv({ cls: 'setting-item-control' });
+                    }
+                    setName(value) { this.nameEl.setText(value); return this; }
+                    setDesc(value) { this.descEl.setText(value); return this; }
+                    setHeading() { this.settingEl.addClass('setting-item-heading'); return this; }
+                }
                 export class SettingGroup {
                     constructor(el) {
                         this.groupEl = el.createDiv();
@@ -63,6 +75,9 @@ const testMocks = {
                 export class ButtonComponent {
                     constructor(el) { this.buttonEl = el.createEl('button'); this.buttonEl.component = this; }
                     setButtonText(value) { this.buttonEl.setText(value); return this; }
+                    setIcon(value) { this.icon = value; this.buttonEl.setText(''); return this; }
+                    setTooltip() { return this; }
+                    setCta() { return this; }
                     setDisabled(value) { this.disabled = value; return this; }
                     onClick(callback) { this.callback = callback; return this; }
                 }
@@ -152,8 +167,10 @@ try {
             'tests/icon-picker.test.mjs',
             'tests/manager-filters.test.mjs',
             'tests/resource-managers.test.mjs',
+            'tests/information-page.test.mjs',
         ],
         bundle: true,
+        loader: { '.md': 'text' },
         platform: 'node',
         format: 'cjs',
         outdir: outputDirectory,
