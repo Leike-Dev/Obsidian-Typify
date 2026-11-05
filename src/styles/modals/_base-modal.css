@@ -1,35 +1,8 @@
 /* ==========================================================================
  * _base-modal.css
  * 
- * Fundamental (DRY) structure shared across all plugin modals.
- * Defines standard containers for body, footer, and buttons, eliminating CSS 
- * code repetition when creating or maintaining different pop-ups on screen.
+ * Shared modal error state.
  * ========================================================================== */
-
-/* --------------------------------------------------------------------------
-   Modal Body & Footer (shared across Changelog, Notices, etc.)
-   -------------------------------------------------------------------------- */
-
-.typify-modal-body {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
-.typify-modal-foot {
-    display: flex;
-    align-items: center;
-    margin-top: 10px;
-    padding-top: 16px;
-}
-
-.typify-btn-group {
-    justify-content: flex-end;
-    width: 100%;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
 
 /* --------------------------------------------------------------------------
    Modal Error State

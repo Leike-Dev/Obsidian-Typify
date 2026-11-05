@@ -1,44 +1,8 @@
 /* ==========================================================================
  * _notices.css
  * 
- * Specific styles for the Notices Board Modal,
- * used to display alerts, progress, or systemic errors to the user.
+ * Shared notice filters, counts, empty state, and icon colors.
  * ========================================================================== */
-
-/* --------------------------------------------------------------------------
-   Settings Badge
-   -------------------------------------------------------------------------- */
-
-.typify-notices-badge-container {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.typify-notices-badge {
-    background-color: var(--interactive-accent);
-    color: var(--text-on-accent);
-    font-size: 0.75em;
-    font-weight: bold;
-    border-radius: 25%;
-    min-width: 20px;
-    height: 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0 6px;
-    padding-top: 1px;
-}
-
-/* --------------------------------------------------------------------------
-   Notices Modal
-   -------------------------------------------------------------------------- */
-
-.typify-notices-modal {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
 
 /* --------------------------------------------------------------------------
    Tags (Filters)
@@ -75,44 +39,12 @@
     font-weight: 600;
 }
 
-.typify-notices-list {
-    height: 400px;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    margin-top: 12px;
-    padding-bottom: 24px;
-}
-
 .typify-no-notices {
     text-align: center;
     color: var(--text-muted);
     padding: 20px 0;
     margin: 0;
     border-bottom: 1px solid var(--background-modifier-border);
-}
-
-.typify-notice-item {
-    background: transparent;
-    border: none;
-    padding: var(--size-4-1) 0;
-}
-
-.typify-notice-item .typify-manager-item-info {
-    align-items: flex-start;
-}
-
-.typify-notice-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-top: 2px;
-}
-
-.typify-notice-icon svg {
-    width: 18px;
-    height: 18px;
 }
 
 .typify-notice-warning {
@@ -125,33 +57,4 @@
 
 .typify-notice-system {
     color: var(--color-green);
-}
-
-.typify-notice-text {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-
-.typify-notice-item-title {
-    font-weight: 600;
-    color: var(--text-normal);
-}
-
-.typify-notice-item-title.typify-notice-warning {
-    color: var(--text-warning);
-}
-
-.typify-notice-item-title.typify-notice-info {
-    color: var(--color-blue);
-}
-
-.typify-notice-item-title.typify-notice-system {
-    color: var(--color-green);
-}
-
-.typify-notice-item-desc {
-    font-size: 0.85em;
-    color: var(--text-muted);
-    line-height: 1.4;
 }

@@ -5,8 +5,7 @@ import { ExportSettingsModal } from './ui/ExportSettingsModal';
 import { ImportSettingsModal } from './ui/ImportSettingsModal';
 import { PalettePage } from './ui/PalettePage';
 import { FaviconsPage } from './ui/FaviconsPage';
-import { ChangelogModal } from './ui/ChangelogModal';
-import { NoticesModal } from './ui/NoticesModal';
+import { InformationPage } from './ui/InformationPage';
 import { PropertySuggest } from './ui/property-suggest';
 import type TypifyPlugin from './main';
 import { t } from './lang/helpers';
@@ -24,12 +23,12 @@ import { getAllPropertyNames, addProperty, removeProperty } from './utils/proper
  */
 export class CustomStatusIconsSettingTab extends PluginSettingTab {
     plugin: TypifyPlugin;
-    private noticesSetting: Setting | null = null;
 
     constructor(app: App, plugin: TypifyPlugin) {
         super(app, plugin);
         this.plugin = plugin;
         this.icon = 'sparkles';
+        this.plugin.registerEvent(this.app.workspace.on('typify:version-seen', () => { this.update(); }));
     }
 
     update(): void {
@@ -43,35 +42,10 @@ export class CustomStatusIconsSettingTab extends PluginSettingTab {
         // CHANGELOG & NOTICES (top-level, no heading)
         // ================================================================
         defs.push({
-            name: t('changelog_title'),
-            desc: t('changelog_desc'),
-            render: (setting: Setting) => {
-                setting.addButton(button => button
-                    .setButtonText(t('changelog_button'))
-                    .onClick(() => {
-                        new ChangelogModal(this.app, this.plugin.manifest, () => { this.update(); }).open();
-                    }));
-
-                if (this.plugin.settings.lastSeenVersion !== this.plugin.manifest.version) {
-                    const nameEl = setting.nameEl;
-                    nameEl.setText(t('changelog_title') + ' ');
-                    nameEl.createSpan({ text: t('changelog_badge_new'), cls: 'typify-changelog-badge-new' });
-                }
-            }
-        });
-
-        defs.push({
-            name: t('notices_title'),
-            desc: t('notices_desc'),
-            render: (setting: Setting) => {
-                this.noticesSetting = setting;
-                setting.addButton(button => button
-                    .setButtonText(t('notices_button'))
-                    .onClick(() => {
-                        new NoticesModal(this.app, this.plugin).open();
-                    }));
-                this.renderNoticesBadge();
-            }
+            type: 'page',
+            name: t('information_title'),
+            desc: t('information_desc'),
+            page: () => new InformationPage(this.plugin)
         });
 
         // ================================================================
@@ -81,6 +55,18 @@ export class CustomStatusIconsSettingTab extends PluginSettingTab {
             name: t('target_property_title'),
             desc: t('target_property_desc'),
             render: (setting: Setting) => {
+                        const informationEntry = setting.settingEl.previousElementSibling;
+                        if (this.plugin.settings.lastSeenVersion !== this.plugin.manifest.version
+                            && informationEntry?.querySelector('.setting-item-name')?.textContent === t('information_title')) {
+                            const controls = informationEntry.querySelector<HTMLElement>('.setting-item-control');
+                            if (controls && !controls.querySelector('.typify-information-entry-badge')) {
+                                const badge = controls.createSpan({
+                                    cls: 'typify-changelog-badge-new typify-information-entry-badge',
+                                    text: t('changelog_badge_new')
+                                });
+                                controls.prepend(badge);
+                            }
+                        }
                         const propInputWrapper = setting.controlEl.createDiv({
                             cls: 'typify-target-property-wrapper'
                         });
@@ -348,31 +334,4 @@ export class CustomStatusIconsSettingTab extends PluginSettingTab {
         return defs;
     }
 
-    private getActiveNoticesCount(): number {
-        let count = 0;
-        if (this.plugin.settings.enableFavicons) count++; // Favicon providers notice
-        if (this.plugin.settings.enableCustomIcons) count++; // Custom icons notice
-        if (this.plugin.settings.enableFavicons) count++; // Local cache active notice
-        return count;
-    }
-
-    private renderNoticesBadge() {
-        if (!this.noticesSetting) return;
-
-        // Remove existing badge if any
-        const existingBadge = this.noticesSetting.controlEl.querySelector('.typify-notices-badge-container');
-        if (existingBadge) {
-            existingBadge.remove();
-        }
-
-        const activeNoticesCount = this.getActiveNoticesCount();
-        if (activeNoticesCount > 0) {
-            const badgeContainer = createDiv();
-            badgeContainer.addClass('typify-notices-badge-container');
-            badgeContainer.createSpan({ text: activeNoticesCount.toString(), cls: 'typify-notices-badge' });
-
-            // Insert the badge before the button
-            this.noticesSetting.controlEl.prepend(badgeContainer);
-        }
-    }
 }

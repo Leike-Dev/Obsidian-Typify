@@ -1,0 +1,104 @@
+/* Native settings page and command modal share the same information view. */
+.typify-information-entry-badge {
+    margin-left: 0;
+}
+.typify-information { min-width: 0; }
+.typify-information-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--size-4-3);
+    margin-bottom: var(--size-4-4);
+}
+.typify-information-tabs {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    flex-wrap: wrap;
+    gap: var(--size-4-4);
+}
+.typify-information-tabs button.typify-information-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--size-4-2);
+    padding: var(--size-4-1) 0;
+    height: auto;
+    background: transparent;
+    box-shadow: none;
+    border: 0;
+    border-radius: 0;
+    color: var(--text-muted);
+    font-size: var(--font-ui-medium);
+    font-weight: var(--setting-group-heading-weight);
+}
+.typify-information-tabs button.typify-information-tab[aria-selected="true"] {
+    color: var(--interactive-accent);
+}
+.typify-information-tabs button.typify-information-tab:hover {
+    color: var(--text-normal);
+}
+.typify-information-tabs button.typify-information-tab[aria-selected="true"]:hover {
+    color: var(--interactive-accent-hover);
+}
+.typify-information-tabs button.typify-information-tab:focus-visible {
+    outline: var(--size-2-1) solid var(--background-modifier-border-focus);
+    outline-offset: var(--size-2-1);
+}
+.typify-information [hidden] { display: none; }
+.typify-information-panel .typify-sort-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--size-4-2);
+    margin-bottom: 0;
+}
+.typify-information-filters .typify-sort-chips { width: 100%; }
+.typify-information .typify-information-panel button.typify-sort-chip {
+    box-shadow: none;
+    height: auto;
+}
+.typify-information .typify-information-panel button.typify-sort-chip.is-active {
+    background: var(--interactive-accent);
+    color: var(--text-on-accent);
+    border-color: var(--interactive-accent);
+}
+.typify-information button.typify-sort-chip.is-active .typify-tag-count {
+    color: var(--text-on-accent);
+    background: transparent;
+}
+.typify-information-list { min-width: 0; }
+.typify-information-list .typify-information-item {
+    align-items: flex-start;
+    flex-direction: row;
+    gap: var(--size-4-3);
+}
+.typify-information-item .setting-item-info {
+    flex: 1;
+    min-width: 0;
+}
+.typify-information-item-icon {
+    display: flex;
+    flex-shrink: 0;
+    margin-top: var(--size-2-1);
+}
+.typify-information .typify-box-ok { color: var(--typify-ok); }
+.typify-information .typify-box-warn { color: var(--typify-warn); }
+.typify-information .typify-box-info { color: var(--typify-info); }
+.typify-information .typify-box-brk { color: var(--typify-brk); }
+.typify-information-header .typify-information-actions {
+    display: flex;
+    align-items: center;
+    flex: 0 0 auto;
+    margin-inline-start: auto;
+    min-width: 0;
+    max-width: 100%;
+    flex-wrap: wrap;
+    gap: var(--size-4-2);
+}
+.typify-information-actions .clickable-icon[aria-disabled="false"] {
+    color: var(--interactive-accent);
+}
+.typify-information .typify-information-more {
+    margin-top: var(--size-4-4);
+}

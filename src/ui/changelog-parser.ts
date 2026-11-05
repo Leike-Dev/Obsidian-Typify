@@ -25,35 +25,30 @@ export const TAG_GROUPS: {
 	tags: EntryTag[];
 	labelKey: TranslationKey;
 	boxClass: string;
-	titleColor: string;
 	icon: string;
 }[] = [
 		{
 			tags: ['NEW'],
 			labelKey: 'group_new',
 			boxClass: 'typify-box-ok',
-			titleColor: 'var(--typify-ok)',
 			icon: 'sparkles',
 		},
 		{
 			tags: ['IMP'],
 			labelKey: 'group_imp',
 			boxClass: 'typify-box-warn',
-			titleColor: 'var(--typify-warn)',
 			icon: 'zap',
 		},
 		{
 			tags: ['FIX'],
 			labelKey: 'group_fix',
 			boxClass: 'typify-box-info',
-			titleColor: 'var(--typify-info)',
 			icon: 'wrench',
 		},
 		{
 			tags: ['BRK'],
 			labelKey: 'group_brk',
 			boxClass: 'typify-box-brk',
-			titleColor: 'var(--typify-brk)',
 			icon: 'alert-triangle',
 		},
 	];

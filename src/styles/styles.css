@@ -21,6 +21,7 @@
 @import './modals/_icon-picker.css';
 @import './modals/_data.css';
 @import './modals/_favicon.css';
+@import './_information.css';
 
 /* Imported last to ensure mobile adaptation priority */
 @import './_mobile.css';
