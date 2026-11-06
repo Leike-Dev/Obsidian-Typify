@@ -22,6 +22,19 @@ const testMocks = {
                 export const normalizePath = (path) => path.replaceAll('\\\\', '/');
                 export const requestUrl = async () => ({ status: 404, headers: {}, arrayBuffer: null });
                 export const setIcon = () => {};
+                export const setTooltip = (el, label) => { el.tooltip = label; };
+                export class AbstractInputSuggest {
+                    constructor(app, inputEl) { this.inputEl = inputEl; }
+                    onSelect(callback) { this.callback = callback; return this; }
+                    selectSuggestion(value, event) { this.callback?.(value, event); }
+                    close() { this.closed = true; }
+                }
+                export class TextComponent {
+                    constructor(el) { this.inputEl = el.createEl('input'); this.inputEl.component = this; }
+                    setPlaceholder(value) { this.inputEl.setAttribute('placeholder', value); return this; }
+                    setValue(value) { this.inputEl.value = value; return this; }
+                    getValue() { return this.inputEl.value; }
+                }
                 export class Notice {}
                 export class Modal {
                     constructor(app) { this.app = app; }
@@ -168,6 +181,7 @@ try {
             'tests/manager-filters.test.mjs',
             'tests/resource-managers.test.mjs',
             'tests/information-page.test.mjs',
+            'tests/target-properties.test.mjs',
         ],
         bundle: true,
         loader: { '.md': 'text' },
