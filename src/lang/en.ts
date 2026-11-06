@@ -13,6 +13,16 @@ export const en = {
     'target_property_title': 'Target property',
     'target_property_desc': 'The property name(s) to apply styles to (e.g., "status", "priority")',
     'target_property_placeholder': 'Type a property, then select to add',
+    'target_properties_manage': 'Manage properties',
+    'target_properties_add': 'Add property',
+    'target_properties_list': 'Added properties',
+    'target_properties_empty': 'No properties added.',
+    'target_properties_remove': 'Remove {property}',
+    'target_properties_more': '{count} more properties',
+    'target_properties_save_error': 'Could not save properties.',
+    'target_properties_invalid': 'Add one property at a time, without commas.',
+    'target_properties_placeholder': 'Property name',
+    'target_properties_search': 'Search properties',
 
     // Create Style
     'add_status_title': 'Create a new style',

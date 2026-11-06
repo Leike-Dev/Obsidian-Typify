@@ -380,13 +380,46 @@
    Target Property — Autocomplete + Chips
    -------------------------------------------------------------------------- */
 
+.typify-target-properties-navigation { display: none; }
+
+.setting-item.typify-target-property-setting {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: var(--size-4-3);
+}
+
+.typify-target-property-setting .setting-item-info {
+    flex: 1 1 200px;
+    margin-inline-end: 0;
+}
+
+.setting-item.typify-target-property-setting .setting-item-control {
+    flex: 1 1 260px;
+    min-width: 0;
+    max-width: 100%;
+}
+
 .typify-target-property-wrapper {
     display: flex;
     flex-direction: column;
     gap: var(--size-4-2);
     width: 100%;
-    min-width: 200px;
+    min-width: 0;
 }
+
+.typify-target-property-input-row {
+    display: flex;
+    align-items: center;
+    gap: var(--size-4-2);
+    min-width: 0;
+}
+
+.typify-target-property-input-row input {
+    flex: 1;
+    min-width: 0;
+}
+
+.typify-target-property-input-row button { flex-shrink: 0; }
 
 .typify-target-property-wrapper input.typify-target-property-input {
     width: 100%;
@@ -410,7 +443,30 @@
     gap: var(--size-4-1);
 }
 
-.typify-target-property-chips .setting-delete-hotkey svg {
+.typify-target-property-chips .typify-target-property-remove {
+    padding: 0;
+    margin-inline-start: var(--size-2-1);
+    color: var(--text-muted);
+    height: auto;
+}
+
+.typify-target-property-chips .typify-target-property-remove svg {
     width: 14px;
     height: 14px;
+}
+
+.typify-target-property-overflow {
+    color: var(--text-muted);
+    justify-content: center;
+    padding-inline: calc(var(--size-4-1) + var(--size-2-1));
+}
+
+.setting-item.typify-target-properties-add {
+    align-items: center;
+}
+
+.typify-target-properties-add .typify-target-property-input-row { width: 100%; }
+
+.typify-target-properties-list .setting-item-name {
+    overflow-wrap: anywhere;
 }

@@ -13,6 +13,16 @@ export const ptBR = {
     'target_property_title': 'Propriedade alvo',
     'target_property_desc': 'O nome da(s) propriedade(s) para aplicar estilos (ex: "Status", "Status-1")',
     'target_property_placeholder': 'Propriedade',
+    'target_properties_manage': 'Gerenciar propriedades',
+    'target_properties_add': 'Adicionar propriedade',
+    'target_properties_list': 'Propriedades adicionadas',
+    'target_properties_empty': 'Nenhuma propriedade adicionada.',
+    'target_properties_remove': 'Remover {property}',
+    'target_properties_more': 'Mais {count} propriedades',
+    'target_properties_save_error': 'Não foi possível salvar as propriedades.',
+    'target_properties_invalid': 'Adicione uma propriedade por vez, sem vírgulas.',
+    'target_properties_placeholder': 'Nome da propriedade',
+    'target_properties_search': 'Buscar propriedades',
 
     // Criar Estilo
     'add_status_title': 'Crie um novo estilo',

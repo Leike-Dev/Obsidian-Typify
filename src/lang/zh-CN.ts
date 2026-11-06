@@ -13,6 +13,16 @@ export const zhCN = {
     'target_property_title': '目标属性',
     'target_property_desc': '要应用样式的属性名称（例如："status"、"priority"）',
     'target_property_placeholder': '输入属性后选择并添加',
+    'target_properties_manage': '管理属性',
+    'target_properties_add': '添加属性',
+    'target_properties_list': '已添加的属性',
+    'target_properties_empty': '尚未添加属性。',
+    'target_properties_remove': '移除 {property}',
+    'target_properties_more': '另有 {count} 个属性',
+    'target_properties_save_error': '无法保存属性。',
+    'target_properties_invalid': '请每次添加一个属性，不要使用逗号。',
+    'target_properties_placeholder': '属性名称',
+    'target_properties_search': '搜索属性',
 
     // 创建样式
     'add_status_title': '创建新样式',

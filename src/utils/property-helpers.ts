@@ -5,6 +5,10 @@
 import type { App } from 'obsidian';
 import type TypifyPlugin from '../main';
 
+export function parseTargetProperties(value: string): string[] {
+    return value.split(',').map(property => property.trim()).filter(Boolean);
+}
+
 /**
  * Scans all Markdown files in the vault and returns property names
  * that hold arrays (candidates for target properties).
@@ -25,7 +29,7 @@ export function getAllPropertyNames(app: App, plugin: TypifyPlugin): string[] {
         const frontmatter = cache?.frontmatter;
         if (!frontmatter) continue;
         for (const key of Object.keys(frontmatter)) {
-            if (key === 'position') continue;
+            if (key === 'position' || key.includes(',')) continue;
             if (Array.isArray(frontmatter[key])) {
                 if (!addedProps.includes(key.toLowerCase())) {
                     properties.add(key);
@@ -41,17 +45,16 @@ export function getAllPropertyNames(app: App, plugin: TypifyPlugin): string[] {
  * Skips silently if the property already exists (case-insensitive).
  */
 export async function addProperty(plugin: TypifyPlugin, prop: string): Promise<void> {
-    const props = plugin.settings.targetProperty
-        .split(',')
-        .map(p => p.trim().toLowerCase())
-        .filter(p => p.length > 0);
+    const property = prop.trim();
+    if (!property || property.includes(',')) return;
+    const props = parseTargetProperties(plugin.settings.targetProperty).map(name => name.toLowerCase());
 
-    if (props.includes(prop.toLowerCase())) return;
+    if (props.includes(property.toLowerCase())) return;
 
     const current = plugin.settings.targetProperty.trim();
     plugin.settings.targetProperty = current
-        ? `${current}, ${prop}`
-        : prop;
+        ? `${current}, ${property}`
+        : property;
     await plugin.saveSettings({ reprocessPills: true });
 }
 

@@ -13,6 +13,16 @@ export const fr = {
     'target_property_title': 'Propriété cible',
     'target_property_desc': 'Nom(s) de propriété(s) auxquelles appliquer les styles (ex : « status », « priority »)',
     'target_property_placeholder': 'Propriété',
+    'target_properties_manage': 'Gérer les propriétés',
+    'target_properties_add': 'Ajouter une propriété',
+    'target_properties_list': 'Propriétés ajoutées',
+    'target_properties_empty': 'Aucune propriété ajoutée.',
+    'target_properties_remove': 'Supprimer {property}',
+    'target_properties_more': '{count} propriétés supplémentaires',
+    'target_properties_save_error': 'Impossible d’enregistrer les propriétés.',
+    'target_properties_invalid': 'Ajoutez une propriété à la fois, sans virgules.',
+    'target_properties_placeholder': 'Nom de la propriété',
+    'target_properties_search': 'Rechercher des propriétés',
 
     // Créer un Style
     'add_status_title': 'Créer un nouveau style',

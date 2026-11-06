@@ -1,4 +1,4 @@
-import { PluginSettingTab, App, Setting, Notice, SettingDefinitionItem, setIcon } from 'obsidian';
+import { PluginSettingTab, App, Setting, Notice, SettingDefinitionItem } from 'obsidian';
 import { StyleEditorPage } from './ui/StyleEditorPage';
 import { StyleManagerPage } from './ui/StyleManagerPage';
 import { ExportSettingsModal } from './ui/ExportSettingsModal';
@@ -6,10 +6,10 @@ import { ImportSettingsModal } from './ui/ImportSettingsModal';
 import { PalettePage } from './ui/PalettePage';
 import { FaviconsPage } from './ui/FaviconsPage';
 import { InformationPage } from './ui/InformationPage';
-import { PropertySuggest } from './ui/property-suggest';
+import { createTargetPropertiesPage } from './ui/TargetPropertiesPage';
+import { renderTargetPropertiesControl } from './ui/TargetPropertiesControl';
 import type TypifyPlugin from './main';
 import { t } from './lang/helpers';
-import { getAllPropertyNames, addProperty, removeProperty } from './utils/property-helpers';
 
 // ============================================================================
 // SETTINGS TAB
@@ -28,7 +28,9 @@ export class CustomStatusIconsSettingTab extends PluginSettingTab {
         super(app, plugin);
         this.plugin = plugin;
         this.icon = 'sparkles';
-        this.plugin.registerEvent(this.app.workspace.on('typify:version-seen', () => { this.update(); }));
+        this.plugin.registerEvent(this.app.workspace.on('typify:version-seen', () => {
+            this.containerEl.querySelectorAll('.typify-information-entry-badge').forEach(badge => { badge.remove(); });
+        }));
     }
 
     update(): void {
@@ -55,67 +57,20 @@ export class CustomStatusIconsSettingTab extends PluginSettingTab {
             name: t('target_property_title'),
             desc: t('target_property_desc'),
             render: (setting: Setting) => {
-                        const informationEntry = setting.settingEl.previousElementSibling;
-                        if (this.plugin.settings.lastSeenVersion !== this.plugin.manifest.version
-                            && informationEntry?.querySelector('.setting-item-name')?.textContent === t('information_title')) {
-                            const controls = informationEntry.querySelector<HTMLElement>('.setting-item-control');
-                            if (controls && !controls.querySelector('.typify-information-entry-badge')) {
-                                const badge = controls.createSpan({
-                                    cls: 'typify-changelog-badge-new typify-information-entry-badge',
-                                    text: t('changelog_badge_new')
-                                });
-                                controls.prepend(badge);
-                            }
-                        }
-                        const propInputWrapper = setting.controlEl.createDiv({
-                            cls: 'typify-target-property-wrapper'
-                        });
-
-                        const propInput = propInputWrapper.createEl('input', {
-                            type: 'text',
-                            cls: 'typify-target-property-input',
-                            attr: {
-                                placeholder: t('target_property_placeholder'),
-                                spellcheck: 'false'
-                            }
-                        });
-
-                        // Obsidian-native autocomplete via AbstractInputSuggest
-                        const propSuggest = new PropertySuggest(this.app, propInput, () => getAllPropertyNames(this.app, this.plugin));
-                        propSuggest.onSelect((prop) => {
-                            void addProperty(this.plugin, prop);
-                            propInput.value = '';
-                            renderTargetChips();
-                        });
-
-                        const chipsContainer = propInputWrapper.createDiv({
-                            cls: 'typify-target-property-chips'
-                        });
-
-                        const renderTargetChips = () => {
-                            chipsContainer.empty();
-                            const props = this.plugin.settings.targetProperty
-                                .split(',')
-                                .map(p => p.trim())
-                                .filter(p => p.length > 0);
-
-                            for (const prop of props) {
-                                const chip = chipsContainer.createSpan({ cls: 'setting-hotkey' });
-                                chip.appendText(prop + ' ');
-                                const removeBtn = chip.createSpan({
-                                    cls: 'setting-hotkey-icon setting-delete-hotkey',
-                                    attr: { 'aria-label': 'Remover' }
-                                });
-                                setIcon(removeBtn, 'x');
-                                removeBtn.addEventListener('click', () => {
-                                    void removeProperty(this.plugin, prop);
-                                    renderTargetChips();
-                                });
-                            }
-                        };
-
-                        renderTargetChips();
-                    }
+                const informationEntry = Array.from(this.containerEl.querySelectorAll<HTMLElement>('.setting-item.mod-navigable'))
+                    .find(entry => entry.querySelector('.setting-item-name')?.textContent === t('information_title'));
+                const informationControls = informationEntry?.querySelector<HTMLElement>('.setting-item-control');
+                if (this.plugin.settings.lastSeenVersion !== this.plugin.manifest.version
+                    && informationControls && !informationControls.querySelector('.typify-information-entry-badge')) {
+                    const badge = informationControls.createSpan({
+                        cls: 'typify-changelog-badge-new typify-information-entry-badge', text: t('changelog_badge_new')
+                    });
+                    informationControls.prepend(badge);
+                }
+                return renderTargetPropertiesControl(setting, this.plugin, () => {
+                    this.containerEl.querySelector<HTMLElement>('.typify-target-properties-navigation .setting-item.mod-navigable')?.click();
+                });
+            }
         });
 
         // ================================================================
@@ -331,6 +286,12 @@ export class CustomStatusIconsSettingTab extends PluginSettingTab {
             ]
         });
 
+        // The marked native entry supplies navigation for the manager's icon button.
+        defs.push({
+            type: 'group',
+            cls: 'typify-target-properties-navigation',
+            items: [createTargetPropertiesPage(this.plugin, () => { this.update(); })]
+        });
         return defs;
     }
 
