@@ -172,6 +172,7 @@ try {
             'tests/batch-actions.test.mjs',
             'tests/style-editor.test.mjs',
             'tests/palette-page.test.mjs',
+            'tests/palette-settings.test.mjs',
             'tests/favicons-view.test.mjs',
             'tests/import-roundtrip.test.mjs',
             'tests/save-settings.test.mjs',
