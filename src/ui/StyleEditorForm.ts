@@ -2,6 +2,7 @@ import { App, Notice, SettingGroup, setIcon, TextComponent, ToggleComponent } fr
 import type TypifyPlugin from '../main';
 import { StatusStyle, DEFAULT_STATUS_COLOR } from '../types';
 import { generatePalette } from '../utils';
+import { getActivePalette } from '../utils/palette-settings';
 import { t, type TranslationKey } from '../lang/helpers';
 import { IconPickerModal } from './icon-picker';
 import { THUMB_PILL, THUMB_RECT, THUMB_FLAT, THUMB_SOFT, THUMB_SOLID, THUMB_SIMPLE } from './format-thumbs';
@@ -201,7 +202,7 @@ export class StyleEditorForm {
                     color.setValue(this.baseColor);
 
                     // Native datalist for color palette shortcuts
-                    const paletteColors = this.plugin.settings.customPalette;
+                    const paletteColors = getActivePalette(this.plugin.settings)?.colors ?? [];
                     if (this.plugin.settings.enableCustomPalette && paletteColors.length > 0) {
                         const datalistId = 'typify-palette-list-' + Math.random().toString(36).substring(7);
                         const datalist = contentEl.createEl('datalist', { attr: { id: datalistId } });

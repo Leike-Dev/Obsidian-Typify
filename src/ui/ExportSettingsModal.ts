@@ -39,7 +39,8 @@ export class ExportSettingsModal extends Modal {
             enableLinkStyles: this.plugin.settings.enableLinkStyles,
             // Custom Palette
             enableCustomPalette: this.plugin.settings.enableCustomPalette,
-            customPalette: this.plugin.settings.customPalette,
+            colorPalettes: this.plugin.settings.colorPalettes,
+            activePaletteId: this.plugin.settings.activePaletteId,
             // Favicons
             enableFavicons: this.plugin.settings.enableFavicons,
             autoFetchFavicons: this.plugin.settings.autoFetchFavicons,

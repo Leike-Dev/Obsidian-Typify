@@ -75,7 +75,7 @@ const testMocks = {
                     }
                 }
                 export class ColorComponent {
-                    constructor(el) { this.inputEl = el.createEl('input'); }
+                    constructor(el) { this.inputEl = el.createEl('input'); this.inputEl.component = this; }
                     setValue(value) { this.inputEl.value = value; return this; }
                     onChange(callback) { this.callback = callback; return this; }
                 }

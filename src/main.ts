@@ -11,6 +11,7 @@ import { FaviconManager } from './managers/favicon-manager';
 import { registerCommands } from './commands';
 import { registerContextMenus } from './context-menus';
 import { migrateStyleValues } from './utils/style-value';
+import { migratePaletteSettings } from './utils/palette-settings';
 
 export interface SaveOptions {
     /** Rebuild O(1) style lookup maps and dynamic stylesheet. */
@@ -141,7 +142,10 @@ export default class TypifyPlugin extends Plugin {
     }
 
     async loadSettings() {
-        this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData() as Partial<CustomStatusIconsSettings>);
+        const saved = Object.assign({}, await this.loadData()) as Record<string, unknown>;
+        const palettes = migratePaletteSettings(saved, t('palette_default_name'));
+        delete saved.customPalette;
+        this.settings = Object.assign({}, DEFAULT_SETTINGS, saved, palettes);
         // Migrate in memory only; a regular settings save persists the new field.
         this.settings.statusStyles = migrateStyleValues(this.settings.statusStyles);
     }

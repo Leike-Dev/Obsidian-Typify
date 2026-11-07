@@ -17,6 +17,12 @@ export interface StatusStyle {
     colorMode?: 'subtle' | 'solid' | 'simple';
 }
 
+export interface NamedColorPalette {
+    id: string;
+    name: string;
+    colors: string[];
+}
+
 export interface CustomStatusIconsSettings {
     targetProperty: string;
     statusStyles: StatusStyle[];
@@ -26,7 +32,8 @@ export interface CustomStatusIconsSettings {
     hideRemoveButtonHover: boolean;
     enableLinkStyles: boolean;
     enableCustomPalette: boolean;
-    customPalette: string[];
+    colorPalettes: NamedColorPalette[];
+    activePaletteId: string | null;
     enableFavicons: boolean;
     autoFetchFavicons: boolean;
     faviconProvider: 'google' | 'duckduckgo' | 'direct';
@@ -42,7 +49,8 @@ export const DEFAULT_SETTINGS: CustomStatusIconsSettings = {
     hideRemoveButtonHover: false,
     enableLinkStyles: false,
     enableCustomPalette: false,
-    customPalette: [],
+    colorPalettes: [],
+    activePaletteId: null,
     enableFavicons: false,
     autoFetchFavicons: false,
     faviconProvider: 'direct',

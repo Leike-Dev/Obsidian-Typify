@@ -2,6 +2,7 @@ import { App, ButtonComponent, Modal, Notice } from 'obsidian';
 import type TypifyPlugin from '../main';
 import { t } from '../lang/helpers';
 import { validateStatusStyles } from '../utils/style-validator';
+import { migratePaletteSettings } from '../utils/palette-settings';
 
 /**
  * Modal for importing plugin settings via clipboard paste.
@@ -60,6 +61,7 @@ export class ImportSettingsModal extends Modal {
         let data: Record<string, unknown>;
         try {
             data = JSON.parse(jsonString) as Record<string, unknown>;
+            if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Invalid settings');
         } catch {
             new Notice(t('import_invalid_json'));
             return;
@@ -99,9 +101,8 @@ export class ImportSettingsModal extends Modal {
         if (typeof data.enableCustomPalette === 'boolean') {
             this.plugin.settings.enableCustomPalette = data.enableCustomPalette;
         }
-        if (Array.isArray(data.customPalette)) {
-            const palette = (data.customPalette as unknown[]).filter((c): c is string => typeof c === 'string');
-            if (palette.length > 0) this.plugin.settings.customPalette = palette;
+        if (Array.isArray(data.colorPalettes) || Array.isArray(data.customPalette)) {
+            Object.assign(this.plugin.settings, migratePaletteSettings(data, t('palette_default_name')));
         }
         if (typeof data.enableFavicons === 'boolean') {
             this.plugin.settings.enableFavicons = data.enableFavicons;

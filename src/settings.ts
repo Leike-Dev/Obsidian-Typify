@@ -3,7 +3,8 @@ import { StyleEditorPage } from './ui/StyleEditorPage';
 import { StyleManagerPage } from './ui/StyleManagerPage';
 import { ExportSettingsModal } from './ui/ExportSettingsModal';
 import { ImportSettingsModal } from './ui/ImportSettingsModal';
-import { PalettePage } from './ui/PalettePage';
+import { createPalettePage } from './ui/PalettePage';
+import { createPaletteGeneratorState } from './ui/PaletteSection';
 import { FaviconsPage } from './ui/FaviconsPage';
 import { InformationPage } from './ui/InformationPage';
 import { createTargetPropertiesPage } from './ui/TargetPropertiesPage';
@@ -23,6 +24,7 @@ import { t } from './lang/helpers';
  */
 export class CustomStatusIconsSettingTab extends PluginSettingTab {
     plugin: TypifyPlugin;
+    private paletteGeneratorState = createPaletteGeneratorState();
 
     constructor(app: App, plugin: TypifyPlugin) {
         super(app, plugin);
@@ -35,6 +37,11 @@ export class CustomStatusIconsSettingTab extends PluginSettingTab {
 
     update(): void {
         super.update();
+    }
+
+    hide(): void {
+        super.hide();
+        Object.assign(this.paletteGeneratorState, createPaletteGeneratorState());
     }
 
     getSettingDefinitions(): SettingDefinitionItem[] {
@@ -234,11 +241,9 @@ export class CustomStatusIconsSettingTab extends PluginSettingTab {
             items: [
                 // Palette Manager
                 {
-                    type: 'page' as const,
-                    name: t('palette_title'),
+                    ...createPalettePage(this.plugin, () => { this.update(); }, this.paletteGeneratorState),
                     desc: t('palette_manager_desc'),
-                    visible: () => this.plugin.settings.enableCustomPalette,
-                    page: () => new PalettePage(this.plugin)
+                    visible: () => this.plugin.settings.enableCustomPalette
                 },
 
                 // Favicon Manager

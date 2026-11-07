@@ -2,14 +2,13 @@
  * SwatchStrip — V3 color strip (touch-friendly)
  * Obsidian plugin component — no external dependencies
  */
-import { setIcon, Notice } from "obsidian";
+import { ButtonComponent, ColorComponent, setIcon, Notice } from "obsidian";
 import { t } from '../lang/helpers';
 
 export interface SwatchStripOptions {
   colors: string[];
   maxColors?: number;
   onChange?: (colors: string[]) => void;
-  onPickColor?: (callback: (hex: string) => void) => void; // abre seu color picker
 }
 
 export class SwatchStrip {
@@ -23,6 +22,7 @@ export class SwatchStrip {
   private stripEl!: HTMLElement;
   private panelEl!: HTMLElement;
   private panelHex!: HTMLElement;
+  private panelColor!: ColorComponent;
 
   constructor(container: HTMLElement, options: SwatchStripOptions) {
     this.container = container;
@@ -53,9 +53,13 @@ export class SwatchStrip {
     this.stripEl.empty();
 
     this.colors.forEach((hex, i) => {
-      const seg = this.stripEl.createDiv({ cls: "typify-swatch-seg" });
-      seg.setAttribute("role", "button");
-      seg.setAttribute("tabindex", "0");
+      const seg = new ButtonComponent(this.stripEl).onClick(event => {
+        this.select(i);
+        if (event.detail === 0) this.stripEl.querySelectorAll<HTMLButtonElement>('.typify-swatch-seg')[i]?.focus();
+      }).buttonEl;
+      seg.addClass('typify-swatch-seg');
+      seg.setAttribute('aria-label', hex);
+      seg.setAttribute('aria-pressed', String(i === this.selectedIndex));
       seg.style.backgroundColor = hex;
       if (i === this.selectedIndex) seg.addClass("is-active");
 
@@ -63,55 +67,32 @@ export class SwatchStrip {
       const tick = seg.createDiv({ cls: "typify-swatch-tick" });
       setIcon(tick, "circle-check");
 
-      // Touch/click — 44px minimum area guaranteed by strip height
-      seg.addEventListener("click", () => this.select(i));
-      seg.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          this.select(i);
-        }
-      });
     });
 
     // Add button
     if (this.colors.length < this.maxColors) {
-      const addBtn = this.stripEl.createDiv({ cls: "typify-swatch-add" });
-      addBtn.setAttribute("role", "button");
-      addBtn.setAttribute("tabindex", "0");
-      addBtn.setAttribute("aria-label", t('palette_add_color_aria'));
-      addBtn.setText("+");
+      const addWrapper = this.stripEl.createDiv({ cls: "typify-swatch-add" });
+      const addBtn = new ButtonComponent(addWrapper).setIcon('plus').setTooltip(t('palette_add_color_aria'));
+      addBtn.buttonEl.addClass('clickable-icon');
+      addBtn.buttonEl.setAttribute("aria-label", t('palette_add_color_aria'));
       
-      // Encapsulate hidden color input INSIDE the add button for perfect popup positioning
-      const hiddenColorInput = addBtn.createEl("input", { type: "color", cls: "typify-hidden-color-input" });
+      // Keep the native picker next to its button for correct popup positioning.
+      const hiddenColorInput = addWrapper.createEl("input", { type: "color", cls: "typify-hidden-color-input" });
+      hiddenColorInput.tabIndex = -1;
       hiddenColorInput.addEventListener("change", (e) => {
         const hex = (e.target as HTMLInputElement).value;
-        if (this.options.onPickColor) {
-           // If there is a legacy native callback, use it
-           this.options.onPickColor((h) => {
-              this.colors.push(h);
-              this.options.onChange?.(this.colors);
-              this.render();
-           });
-        } else {
-           this.colors.push(hex);
-           this.options.onChange?.(this.colors);
-           this.render();
-        }
+        if (this.colors.length >= this.maxColors) return;
+        this.colors.push(hex);
+        this.options.onChange?.([...this.colors]);
+        this.render();
       });
 
-      addBtn.addEventListener("click", (e) => {
-        if (e.target === hiddenColorInput) return; // ignore native clicks to prevent loops
+      addBtn.onClick(() => {
         if (this.colors.length >= this.maxColors) {
           new Notice(t('palette_max_reached').replace('{max}', String(this.maxColors)));
           return;
         }
         hiddenColorInput.click();
-      });
-      addBtn.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          hiddenColorInput.click();
-        }
       });
     }
   }
@@ -122,18 +103,28 @@ export class SwatchStrip {
     this.panelEl.empty();
 
     this.panelHex = this.panelEl.createSpan({ cls: "typify-panel-hex" });
+    const colorContainer = this.panelEl.createDiv({ cls: 'typify-palette-color-picker' });
+    this.panelColor = new ColorComponent(colorContainer)
+      .onChange(value => {
+        if (this.selectedIndex === null) return;
+        this.colors[this.selectedIndex] = value;
+        this.panelHex.setText(value);
+        this.renderSegments();
+        this.options.onChange?.([...this.colors]);
+      });
+    colorContainer.querySelector('input')?.setAttribute('aria-label', t('palette_edit_color'));
 
     const actions = this.panelEl.createDiv({ cls: "typify-panel-actions" });
 
-    const copyBtn = actions.createDiv({ cls: "clickable-icon" });
-    setIcon(copyBtn, "copy");
-    copyBtn.setAttribute("aria-label", t('palette_copy_aria'));
-    copyBtn.addEventListener("click", () => { void this.copySelected(); });
+    const copyBtn = new ButtonComponent(actions).setIcon('copy').setTooltip(t('palette_copy_aria'))
+      .onClick(() => { void this.copySelected(); });
+    copyBtn.buttonEl.addClass('clickable-icon');
+    copyBtn.buttonEl.setAttribute("aria-label", t('palette_copy_aria'));
 
-    const removeBtn = actions.createDiv({ cls: "clickable-icon typify-palette-clear-btn" });
-    setIcon(removeBtn, "trash-2");
-    removeBtn.setAttribute("aria-label", t('palette_remove_aria'));
-    removeBtn.addEventListener("click", () => this.removeSelected());
+    const removeBtn = new ButtonComponent(actions).setIcon('trash-2').setTooltip(t('palette_remove_aria'))
+      .onClick(() => { this.removeSelected(); });
+    removeBtn.buttonEl.addClass('clickable-icon', 'typify-palette-clear-btn');
+    removeBtn.buttonEl.setAttribute("aria-label", t('palette_remove_aria'));
   }
 
   private updatePanel() {
@@ -144,9 +135,8 @@ export class SwatchStrip {
     if (visible && this.selectedIndex !== null) {
       const hex = this.colors[this.selectedIndex];
       if (hex) {
-        this.panelEl.setCssStyles({ backgroundImage: "" });
-        this.panelHex.setCssStyles({ color: "" });
         this.panelHex.setText(hex);
+        this.panelColor.setValue(hex);
       }
     }
   }
@@ -161,11 +151,16 @@ export class SwatchStrip {
 
   private removeSelected() {
     if (this.selectedIndex === null) return;
-    this.colors.splice(this.selectedIndex, 1);
+    const removedIndex = this.selectedIndex;
+    this.colors.splice(removedIndex, 1);
     this.selectedIndex = null;
-    this.options.onChange?.(this.colors);
+    this.options.onChange?.([...this.colors]);
     this.renderSegments();
     this.updatePanel();
+    const segments = this.stripEl.querySelectorAll<HTMLButtonElement>('.typify-swatch-seg');
+    const target = segments[Math.min(removedIndex, segments.length - 1)]
+      ?? this.stripEl.querySelector<HTMLButtonElement>('.typify-swatch-add button');
+    target?.focus();
   }
 
   private async copySelected() {

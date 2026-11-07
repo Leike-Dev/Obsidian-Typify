@@ -1,253 +1,122 @@
-// ============================================================================
-// PALETTE SECTION — Renders the palette manager inside a settings page
-// ============================================================================
-
-import { ColorComponent, ExtraButtonComponent, Notice, setIcon, SettingGroup } from 'obsidian';
+import { ButtonComponent, ColorComponent, Notice, setIcon, type SettingDefinitionGroup } from 'obsidian';
 import type TypifyPlugin from '../main';
 import { t, type TranslationKey } from '../lang/helpers';
+import { getActivePalette, MAX_PALETTE_COLORS } from '../utils/palette-settings';
 import { HARMONY_GENERATORS, type HarmonyType } from './color-harmony';
-import { SwatchStrip } from './swatch-strip';
 
-const MAX_PALETTE_COLORS = 15;
-
-/**
- * Renders the full palette management section inside a container element.
- * Layout order: Generate palette (card grid + preview box) → Your colors (grid + clear).
- */
-export function renderPaletteSection(
-    containerEl: HTMLElement,
-    plugin: TypifyPlugin
-): void {
-    const palette = plugin.settings.customPalette;
-
-    // State for harmony generation
-    let previewColors: string[] = [];
-
-    // ================================================================
-    // SECTION 1: GENERATE COLOR PALETTE
-    // ================================================================
-    const generateGroup = new SettingGroup(containerEl)
-        .setHeading(t('palette_harmony_heading'));
-
-    // Card grid for harmony types (custom DOM — Typify-specific UI)
-    generateGroup.addSetting(setting => {
-        setting.settingEl.empty();
-        setting.settingEl.addClass('typify-card-setting', 'typify-palette-card-section');
-
-        const cardGrid = setting.settingEl.createDiv({ cls: 'typify-card-grid' });
-
-        const harmonyOptions: { key: HarmonyType; labelKey: TranslationKey; icon: string; removeInnerPath?: boolean }[] = [
-            { key: 'shades',        labelKey: 'palette_harmony_shades',        icon: 'square-stack' },
-            { key: 'analogous',     labelKey: 'palette_harmony_analogous',     icon: 'bubbles', removeInnerPath: true },
-            { key: 'complementary', labelKey: 'palette_harmony_complementary', icon: 'blend' },
-            { key: 'random',        labelKey: 'palette_harmony_random',        icon: 'wand-sparkles' },
-        ];
-
-        for (const opt of harmonyOptions) {
-            const card = cardGrid.createDiv({ cls: 'typify-fmt-card' });
-
-            const thumb = card.createDiv({ cls: 'typify-fmt-thumb typify-harmony-icon' });
-            setIcon(thumb, opt.icon);
-            if (opt.removeInnerPath) {
-                // Bubbles uses a single path for the highlight inside its largest circle.
-                thumb.querySelector('svg > path')?.remove();
-            }
-
-            card.createSpan({ text: t(opt.labelKey), cls: 'typify-fmt-label' });
-
-            card.setAttribute('role', 'button');
-            card.setAttribute('tabindex', '0');
-            card.setAttribute('aria-label', t(opt.labelKey));
-
-            const selectCard = () => {
-                cardGrid.findAll('.typify-fmt-card').forEach(c => { c.removeClass('is-selected'); });
-                card.addClass('is-selected');
-                selectedHarmony = opt.key;
-
-                // Enable Generate button
-                if (generateBtnComponent) {
-                    generateBtnComponent.setDisabled(false);
-                }
-            };
-
-            card.addEventListener('click', selectCard);
-            card.addEventListener('keydown', (e: KeyboardEvent) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    selectCard();
-                }
-            });
-        }
-    });
-
-    // Base state for generation
-    let baseColorHex = '#5347EB';
-    let selectedHarmony: HarmonyType | null = null;
-    let generateBtnComponent: ExtraButtonComponent | null = null;
-    let addAllBtnComponent: ExtraButtonComponent | null = null;
-
-    let refreshYourColors: () => void;
-
-    // Preview box + Controls (custom DOM inside a Setting)
-    generateGroup.addSetting(setting => {
-        setting.settingEl.empty();
-        setting.settingEl.addClass('typify-card-setting');
-
-        const previewContainer = setting.settingEl.createDiv({ cls: 'typify-palette-preview-container' });
-
-        const previewBox = previewContainer.createDiv({ cls: 'typify-palette-preview' });
-        renderPreviewDots(previewBox, previewColors); // render initial placeholder
-
-        // Controls Row
-        const controlsContainer = previewContainer.createDiv({ cls: 'typify-palette-actions-row' });
-        const leftControls = controlsContainer.createDiv({ cls: 'typify-palette-actions-left' });
-        const rightControls = controlsContainer.createDiv({ cls: 'typify-palette-actions-right' });
-
-        // 1. "Adicionar" button (right)
-        addAllBtnComponent = new ExtraButtonComponent(rightControls)
-            .setIcon('plus')
-            .setTooltip(t('palette_add_to_palette_aria'))
-            .setDisabled(true)
-            .onClick(() => {
-                if (!previewColors || previewColors.length === 0) return;
-                const remaining = MAX_PALETTE_COLORS - palette.length;
-                if (remaining <= 0) {
-                    new Notice(t('palette_max_reached').replace('{max}', String(MAX_PALETTE_COLORS)));
-                    return;
-                }
-                const toAdd = previewColors.slice(0, remaining);
-                palette.push(...toAdd);
-
-                // Clear preview box after consuming colors
-                previewColors = [];
-                renderPreviewDots(previewBox, previewColors);
-                addAllBtnComponent?.setDisabled(true);
-
-                // Update before persistence; a completed write must not redraw a hidden page.
-                refreshYourColors();
-                void plugin.saveSettings({});
-            });
-        addAllBtnComponent.extraSettingsEl.addClass('typify-palette-add-all-btn');
-
-        // 2. Color Picker (left)
-        const colorPickerWrapper = leftControls.createDiv({ cls: 'typify-palette-color-picker' });
-        new ColorComponent(colorPickerWrapper)
-            .setValue(baseColorHex)
-            .onChange(value => {
-                baseColorHex = value;
-            });
-
-        // 3. "Regenerar" button (left)
-        generateBtnComponent = new ExtraButtonComponent(leftControls)
-            .setIcon('refresh-cw')
-            .setTooltip(t('palette_regenerate_aria'))
-            .setDisabled(true)
-            .onClick(() => {
-                if (!selectedHarmony) return;
-                const generator = HARMONY_GENERATORS[selectedHarmony];
-                previewColors = generator(5, baseColorHex);
-                renderPreviewDots(previewBox, previewColors);
-                addAllBtnComponent?.setDisabled(false);
-            });
-        generateBtnComponent.extraSettingsEl.addClass('typify-palette-generate-btn');
-    });
-
-
-
-    // ================================================================
-    // SECTION 2: YOUR COLORS
-    // ================================================================
-    let yourColorsGroup: SettingGroup;
-
-    refreshYourColors = () => {
-        // Re-create the entire group to properly manage heading extras
-        if (yourColorsGroup) {
-            // Remove old group DOM
-            yourColorsGroup.listEl.parentElement?.remove();
-        }
-
-        const headingFrag = new DocumentFragment();
-        headingFrag.appendText(t('palette_your_colors'));
-        headingFrag.createDiv({
-            text: t('palette_saved_count')
-                .replace('{count}', String(palette.length))
-                .replace('{max}', String(MAX_PALETTE_COLORS)),
-            cls: 'setting-item-description typify-palette-counter'
-        });
-
-        yourColorsGroup = new SettingGroup(containerEl)
-            .setHeading(headingFrag);
-
-        // Clear button in the heading (only when there are colors)
-        if (palette.length > 0) {
-            yourColorsGroup.addExtraButton(btn => {
-                btn.setIcon('trash-2')
-                    .setTooltip(t('palette_clear_tooltip'))
-                    .onClick(() => {
-                        palette.length = 0;
-                        refreshYourColors();
-                        void plugin.saveSettings({});
-                    });
-                btn.extraSettingsEl.addClass('typify-palette-clear-btn');
-            });
-        }
-
-        // SwatchStrip (custom DOM — Typify-specific component)
-        yourColorsGroup.addSetting(setting => {
-            setting.settingEl.empty();
-            setting.settingEl.addClass('typify-card-setting');
-
-            const stripContainer = setting.settingEl.createDiv();
-
-            new SwatchStrip(stripContainer, {
-                colors: palette,
-                maxColors: MAX_PALETTE_COLORS,
-                onChange: (newColors) => {
-                    // Update internal palette and save
-                    palette.length = 0;
-                    palette.push(...newColors);
-                    // Update counter text
-                    const counter = yourColorsGroup.listEl.parentElement?.querySelector('.typify-palette-counter');
-                    if (counter) {
-                        counter.setText(
-                            t('palette_saved_count')
-                                .replace('{count}', String(newColors.length))
-                                .replace('{max}', String(MAX_PALETTE_COLORS))
-                        );
-                    }
-                    void plugin.saveSettings({});
-
-                    // If palette is empty, re-render to hide clear button
-                    if (palette.length === 0) {
-                        refreshYourColors();
-                    }
-                }
-            });
-        });
-    };
-
-    refreshYourColors();
+export interface PaletteGeneratorState {
+    baseColor: string;
+    harmony: HarmonyType | null;
+    colors: string[];
 }
 
-// ============================================================================
-// HELPERS
-// ============================================================================
+export function createPaletteGeneratorState(): PaletteGeneratorState {
+    return { baseColor: '#5347EB', harmony: null, colors: [] };
+}
 
-/** Renders preview dots for generated harmony colors */
-function renderPreviewDots(container: HTMLElement, colors: string[]): void {
+/** Existing harmony generator, with additions routed to the active saved palette. */
+export function createPaletteGenerator(
+    plugin: TypifyPlugin,
+    save: () => void,
+    preview: PaletteGeneratorState
+): SettingDefinitionGroup {
+    let generate: ButtonComponent | undefined;
+    let add: ButtonComponent | undefined;
+    let previewBox: HTMLElement | undefined;
+    return {
+        type: 'group',
+        heading: t('palette_harmony_heading'),
+        cls: 'typify-palette-page',
+        items: [
+            {
+                name: t('palette_harmony_heading'),
+                searchable: false,
+                render: setting => {
+                    setting.settingEl.empty();
+                    setting.settingEl.addClass('typify-card-setting', 'typify-palette-card-section');
+                    const grid = setting.settingEl.createDiv({ cls: 'typify-card-grid' });
+                    const choices: { key: HarmonyType; label: TranslationKey; icon: string }[] = [
+                        { key: 'shades', label: 'palette_harmony_shades', icon: 'square-stack' },
+                        { key: 'analogous', label: 'palette_harmony_analogous', icon: 'bubbles' },
+                        { key: 'complementary', label: 'palette_harmony_complementary', icon: 'blend' },
+                        { key: 'random', label: 'palette_harmony_random', icon: 'wand-sparkles' }
+                    ];
+                    const cards = new Map<HarmonyType, HTMLButtonElement>();
+                    for (const choice of choices) {
+                        const card = new ButtonComponent(grid).onClick(() => {
+                            preview.harmony = choice.key;
+                            for (const [key, element] of cards) {
+                                element.classList.toggle('is-selected', key === preview.harmony);
+                                element.setAttribute('aria-pressed', String(key === preview.harmony));
+                            }
+                            generate?.setDisabled(false);
+                        }).buttonEl;
+                        card.addClass('typify-fmt-card');
+                        card.classList.toggle('is-selected', choice.key === preview.harmony);
+                        card.setAttribute('aria-label', t(choice.label));
+                        card.setAttribute('aria-pressed', String(choice.key === preview.harmony));
+                        const thumb = card.createDiv({ cls: 'typify-fmt-thumb typify-harmony-icon' });
+                        setIcon(thumb, choice.icon);
+                        if (choice.key === 'analogous') thumb.querySelector('svg > path')?.remove();
+                        card.createSpan({ cls: 'typify-fmt-label', text: t(choice.label) });
+                        cards.set(choice.key, card);
+                    }
+                }
+            },
+            {
+                name: t('palette_regenerate_aria'),
+                searchable: false,
+                render: setting => {
+                    setting.settingEl.empty();
+                    setting.settingEl.addClass('typify-card-setting');
+                    const container = setting.settingEl.createDiv({ cls: 'typify-palette-preview-container' });
+                    previewBox = container.createDiv({ cls: 'typify-palette-preview' });
+                    renderPreview(previewBox, preview.colors);
+                    const controls = container.createDiv({ cls: 'typify-palette-actions-row' });
+                    const left = controls.createDiv({ cls: 'typify-palette-actions-left' });
+                    const right = controls.createDiv({ cls: 'typify-palette-actions-right' });
+                    const colorContainer = left.createDiv({ cls: 'typify-palette-color-picker' });
+                    new ColorComponent(colorContainer)
+                        .setValue(preview.baseColor).onChange(value => { preview.baseColor = value; });
+                    colorContainer.querySelector('input')?.setAttribute('aria-label', t('base_color_title'));
+                    generate = new ButtonComponent(left).setIcon('refresh-cw').setTooltip(t('palette_regenerate_aria'))
+                        .setDisabled(preview.harmony === null).onClick(() => {
+                            if (!preview.harmony || !previewBox) return;
+                            preview.colors = HARMONY_GENERATORS[preview.harmony](5, preview.baseColor);
+                            renderPreview(previewBox, preview.colors);
+                            add?.setDisabled(!getActivePalette(plugin.settings));
+                        });
+                    generate.buttonEl.addClass('clickable-icon', 'typify-palette-generate-btn');
+                    generate.buttonEl.setAttribute('aria-label', t('palette_regenerate_aria'));
+                    add = new ButtonComponent(right).setIcon('plus').setTooltip(t('palette_add_to_palette_aria'))
+                        .setDisabled(preview.colors.length === 0 || !getActivePalette(plugin.settings)).onClick(() => {
+                            const palette = getActivePalette(plugin.settings);
+                            if (!palette || preview.colors.length === 0) return;
+                            const remaining = MAX_PALETTE_COLORS - palette.colors.length;
+                            if (remaining <= 0) {
+                                new Notice(t('palette_max_reached').replace('{max}', String(MAX_PALETTE_COLORS)));
+                                return;
+                            }
+                            palette.colors.push(...preview.colors.slice(0, remaining));
+                            preview.colors = [];
+                            save();
+                        });
+                    add.buttonEl.addClass('clickable-icon', 'typify-palette-add-all-btn');
+                    add.buttonEl.setAttribute('aria-label', t('palette_add_to_palette_aria'));
+                }
+            }
+        ]
+    };
+}
+
+function renderPreview(container: HTMLElement, colors: string[]): void {
     container.empty();
-
-    if (!colors || colors.length === 0) {
-        for (let i = 0; i < 5; i++) {
-            const seg = container.createDiv({ cls: 'typify-palette-preview-seg' });
-            const percentage = 15 + (i * 15);
-            seg.style.backgroundColor = `color-mix(in srgb, var(--text-normal) ${percentage}%, transparent)`;
+    if (colors.length === 0) {
+        for (let index = 0; index < 5; index++) {
+            container.createDiv({ cls: 'typify-palette-preview-seg' }).style.backgroundColor =
+                `color-mix(in srgb, var(--text-normal) ${String(15 + index * 15)}%, transparent)`;
         }
         return;
     }
-
-    for (const color of colors) {
-        const seg = container.createDiv({ cls: 'typify-palette-preview-seg' });
-        seg.style.backgroundColor = color;
-    }
+    for (const color of colors) container.createDiv({ cls: 'typify-palette-preview-seg' }).style.backgroundColor = color;
 }
