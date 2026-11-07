@@ -37,16 +37,66 @@
     padding: var(--size-4-2) var(--size-4-2) 7px;
 }
 
+.typify-palette-card-section button.typify-fmt-card {
+    height: auto;
+    font-weight: inherit;
+    background: var(--background-primary-alt);
+    box-shadow: none;
+}
+
+.typify-palette-card-section button.typify-fmt-card:hover {
+    background: color-mix(in srgb, var(--interactive-accent), 80% transparent);
+    border-color: color-mix(in srgb, var(--interactive-accent), 80% transparent);
+}
+
+.typify-palette-card-section button.typify-fmt-card.is-selected {
+    background: color-mix(in srgb, var(--interactive-accent) 25%, transparent);
+    border-color: color-mix(in srgb, var(--interactive-accent), 25% transparent);
+}
+
+.typify-palette-card-section button.typify-fmt-card:focus-visible {
+    box-shadow: 0 0 0 2px var(--background-modifier-border-focus);
+}
+
+.typify-saved-palettes .setting-items > .setting-item {
+    column-gap: var(--size-4-3);
+}
+
+.typify-saved-palettes .setting-items > .setting-item > .setting-item-info { min-width: 0; }
+.typify-saved-palettes .setting-items > .setting-item > .setting-item-control { flex: 0 0 auto; }
+
+.typify-saved-palettes .setting-item-name {
+    display: flex;
+    align-items: center;
+    gap: var(--size-4-3);
+}
+
+.typify-palette-row-name {
+    flex: 0 0 8rem;
+    min-width: 0;
+    max-width: 40%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.typify-palette-row-colors {
+    display: inline-flex;
+    flex: 1 1 0;
+    min-width: 0;
+    height: var(--size-4-4);
+    overflow: hidden;
+    border-radius: var(--radius-s);
+}
+
+.typify-palette-row-colors:empty { display: none; }
+.typify-palette-row-colors span { flex: 1; }
+.typify-palette-select[aria-pressed="true"] { color: var(--interactive-accent); }
+
 @container (max-width: 320px) {
     .typify-palette-card-section .typify-card-grid {
         grid-template-columns: 1fr;
     }
-}
-
-/* Counter — inline with heading */
-.typify-palette-counter {
-    font-size: var(--font-ui-smaller);
-    color: var(--text-muted);
 }
 
 /* Preview container — visible bordered box */
@@ -112,18 +162,6 @@
 .typify-palette-add-all-btn:hover,
 .typify-palette-generate-btn:hover {
     opacity: 0.9;
-}
-
-/* Base button disabled states */
-.typify-palette-add-all-btn.is-disabled,
-.typify-palette-generate-btn.is-disabled {
-    opacity: 0.35;
-    cursor: default;
-    pointer-events: none;
-}
-
-.typify-palette-add-all-btn.is-hidden {
-    display: none;
 }
 
 /* Custom flat color picker input */
@@ -205,6 +243,16 @@
     padding: 0;
 }
 
+.typify-swatch-strip button.typify-swatch-seg {
+    height: 100%;
+    box-shadow: none;
+}
+
+.typify-swatch-strip button.typify-swatch-seg:focus-visible {
+    outline: 2px solid var(--background-modifier-border-focus);
+    outline-offset: -2px;
+}
+
 .typify-swatch-seg.is-active {
     flex: 2.5 1 0%;
     width: 100%;
@@ -261,6 +309,7 @@
     padding: 10px 12px;
     background: var(--background-primary-alt);
     border-radius: 8px;
+    flex-wrap: wrap;
 }
 
 .typify-swatch-panel.is-visible {
@@ -285,7 +334,6 @@
     margin-left: auto;
 }
 
-/* Rule removed, counter is now handled in PaletteSection with pre-existing style */
 .typify-swatch-seg:not(.is-active) .typify-swatch-tick {
     display: none;
 }

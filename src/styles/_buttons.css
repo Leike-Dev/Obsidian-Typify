@@ -9,7 +9,7 @@
 /* Global selectors for plugin modals and settings panel */
 .typify-settings-container button:not(.mod-cta):not(.mod-warning):not(.mod-destructive):not(.clickable-icon),
 .typify-editor-modal button:not(.mod-cta):not(.mod-warning):not(.mod-destructive):not(.clickable-icon),
-.typify-palette-page button:not(.mod-cta):not(.mod-warning):not(.mod-destructive):not(.clickable-icon),
+.typify-palette-page button:not(.mod-cta):not(.mod-warning):not(.mod-destructive):not(.clickable-icon):not(.typify-fmt-card):not(.typify-swatch-seg),
 .typify-manager-modal button:not(.mod-cta):not(.mod-warning):not(.mod-destructive):not(.clickable-icon),
 .typify-import-modal button:not(.mod-cta):not(.mod-warning):not(.mod-destructive):not(.clickable-icon),
 .typify-export-modal button:not(.mod-cta):not(.mod-warning):not(.mod-destructive):not(.clickable-icon),
@@ -20,7 +20,7 @@
 
 .typify-settings-container button:not(.mod-cta):not(.mod-warning):not(.mod-destructive):not(.clickable-icon):hover,
 .typify-editor-modal button:not(.mod-cta):not(.mod-warning):not(.mod-destructive):not(.clickable-icon):hover,
-.typify-palette-page button:not(.mod-cta):not(.mod-warning):not(.mod-destructive):not(.clickable-icon):hover,
+.typify-palette-page button:not(.mod-cta):not(.mod-warning):not(.mod-destructive):not(.clickable-icon):not(.typify-fmt-card):not(.typify-swatch-seg):hover,
 .typify-manager-modal button:not(.mod-cta):not(.mod-warning):not(.mod-destructive):not(.clickable-icon):hover,
 .typify-import-modal button:not(.mod-cta):not(.mod-warning):not(.mod-destructive):not(.clickable-icon):hover,
 .typify-export-modal button:not(.mod-cta):not(.mod-warning):not(.mod-destructive):not(.clickable-icon):hover,
