@@ -228,7 +228,6 @@ export const es = {
     'palette_copy_aria': 'Copiar',
     'palette_remove_aria': 'Eliminar',
     'palette_add_to_palette_aria': 'Añadir a la paleta',
-    'palette_regenerate_aria': 'Regenerar',
 
     // Favicons
     'favicon_manager_title': 'Gestionar favicons',

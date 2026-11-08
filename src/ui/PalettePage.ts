@@ -1,4 +1,4 @@
-import { ButtonComponent, Notice, type ExtraButtonComponent, type Setting, type SettingDefinitionGroup, type SettingDefinitionPage } from 'obsidian';
+import { ButtonComponent, Notice, type Setting, type SettingDefinitionGroup, type SettingDefinitionPage } from 'obsidian';
 import type TypifyPlugin from '../main';
 import { t } from '../lang/helpers';
 import { getActivePalette, MAX_PALETTE_COLORS } from '../utils/palette-settings';
@@ -20,6 +20,18 @@ export function createPalettePage(
         const duplicate = plugin.settings.colorPalettes.some(palette => palette.id !== id && palette.name.toLowerCase() === name.toLowerCase());
         if (duplicate) new Notice(t('palette_name_exists'));
         return !duplicate;
+    };
+
+    const createPalette = () => {
+        new PaletteNameModal(plugin.app, t('palette_create'), '', name => {
+            if (!nameAvailable(name)) return false;
+            const palette = { id: crypto.randomUUID(), name, colors: [...preview.colors] };
+            preview.colors = [];
+            plugin.settings.colorPalettes.push(palette);
+            plugin.settings.activePaletteId = palette.id;
+            save();
+            return true;
+        }).open();
     };
 
     const yourColors = (): SettingDefinitionGroup => {
@@ -86,28 +98,13 @@ export function createPalettePage(
         name: t('palette_title'),
         get items() {
             return [
-                createPaletteGenerator(plugin, save, preview),
+                createPaletteGenerator(plugin, save, preview, createPalette),
                 yourColors(),
                 {
                     type: 'list' as const,
                     heading: t('palette_saved_heading'),
                     cls: 'typify-saved-palettes',
                     emptyState: t('palette_empty'),
-                    extraButtons: [(button: ExtraButtonComponent) => {
-                        button.setIcon('palette').setTooltip(t('palette_create'));
-                        button.extraSettingsEl.setAttribute('aria-label', t('palette_create'));
-                        button.onClick(() => {
-                            new PaletteNameModal(plugin.app, t('palette_create'), '', name => {
-                                if (!nameAvailable(name)) return false;
-                                const palette = { id: crypto.randomUUID(), name, colors: [...preview.colors] };
-                                preview.colors = [];
-                                plugin.settings.colorPalettes.push(palette);
-                                plugin.settings.activePaletteId = palette.id;
-                                save();
-                                return true;
-                            }).open();
-                        });
-                    }],
                     items: plugin.settings.colorPalettes.map(palette => ({
                         name: palette.name,
                         searchable: false,

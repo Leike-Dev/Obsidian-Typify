@@ -228,7 +228,6 @@ export const fr = {
     'palette_copy_aria': 'Copier',
     'palette_remove_aria': 'Supprimer',
     'palette_add_to_palette_aria': 'Ajouter à la palette',
-    'palette_regenerate_aria': 'Régénérer',
 
     // Favicons
     'favicon_manager_title': 'Gérer les favicons',

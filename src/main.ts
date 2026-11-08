@@ -1,4 +1,4 @@
-import { Plugin, Notice } from 'obsidian';
+import { addIcon, Plugin, Notice, removeIcon } from 'obsidian';
 import { CustomStatusIconsSettings, DEFAULT_SETTINGS } from './types';
 import { CustomStatusIconsSettingTab } from './settings';
 import { CustomIconsManager } from './managers/custom-icons';
@@ -12,6 +12,7 @@ import { registerCommands } from './commands';
 import { registerContextMenus } from './context-menus';
 import { migrateStyleValues } from './utils/style-value';
 import { migratePaletteSettings } from './utils/palette-settings';
+import { PALETTE_PLUS_ICON, PALETTE_PLUS_SVG } from './ui/palette-icons';
 
 export interface SaveOptions {
     /** Rebuild O(1) style lookup maps and dynamic stylesheet. */
@@ -97,6 +98,8 @@ export default class TypifyPlugin extends Plugin {
             );
         }
 
+        addIcon(PALETTE_PLUS_ICON, PALETTE_PLUS_SVG);
+        this.register(() => { removeIcon(PALETTE_PLUS_ICON); });
         this.addSettingTab(new CustomStatusIconsSettingTab(this.app, this));
 
         this.windowManager = new WindowManager(this);

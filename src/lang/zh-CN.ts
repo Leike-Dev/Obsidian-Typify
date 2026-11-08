@@ -228,7 +228,6 @@ export const zhCN = {
     'palette_copy_aria': '复制',
     'palette_remove_aria': '删除',
     'palette_add_to_palette_aria': '添加到调色板',
-    'palette_regenerate_aria': '重新生成',
 
     // Favicons
     'favicon_manager_title': '管理网站图标',

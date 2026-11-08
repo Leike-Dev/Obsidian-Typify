@@ -231,7 +231,6 @@ export const ptBR = {
     'palette_copy_aria': 'Copiar',
     'palette_remove_aria': 'Remover',
     'palette_add_to_palette_aria': 'Adicionar à paleta',
-    'palette_regenerate_aria': 'Regenerar',
 
     // Favicons
     'favicon_manager_title': 'Gerenciar favicons',

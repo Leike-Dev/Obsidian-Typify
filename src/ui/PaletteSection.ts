@@ -3,6 +3,7 @@ import type TypifyPlugin from '../main';
 import { t, type TranslationKey } from '../lang/helpers';
 import { getActivePalette, MAX_PALETTE_COLORS } from '../utils/palette-settings';
 import { HARMONY_GENERATORS, type HarmonyType } from './color-harmony';
+import { PALETTE_PLUS_ICON } from './palette-icons';
 
 export interface PaletteGeneratorState {
     baseColor: string;
@@ -18,9 +19,9 @@ export function createPaletteGeneratorState(): PaletteGeneratorState {
 export function createPaletteGenerator(
     plugin: TypifyPlugin,
     save: () => void,
-    preview: PaletteGeneratorState
+    preview: PaletteGeneratorState,
+    createPalette: () => void
 ): SettingDefinitionGroup {
-    let generate: ButtonComponent | undefined;
     let add: ButtonComponent | undefined;
     let previewBox: HTMLElement | undefined;
     return {
@@ -49,7 +50,9 @@ export function createPaletteGenerator(
                                 element.classList.toggle('is-selected', key === preview.harmony);
                                 element.setAttribute('aria-pressed', String(key === preview.harmony));
                             }
-                            generate?.setDisabled(false);
+                            preview.colors = HARMONY_GENERATORS[choice.key](5, preview.baseColor);
+                            if (previewBox) renderPreview(previewBox, preview.colors);
+                            add?.setDisabled(!getActivePalette(plugin.settings));
                         }).buttonEl;
                         card.addClass('typify-fmt-card');
                         card.classList.toggle('is-selected', choice.key === preview.harmony);
@@ -64,7 +67,7 @@ export function createPaletteGenerator(
                 }
             },
             {
-                name: t('palette_regenerate_aria'),
+                name: t('palette_add_to_palette_aria'),
                 searchable: false,
                 render: setting => {
                     setting.settingEl.empty();
@@ -74,21 +77,11 @@ export function createPaletteGenerator(
                     renderPreview(previewBox, preview.colors);
                     const controls = container.createDiv({ cls: 'typify-palette-actions-row' });
                     const left = controls.createDiv({ cls: 'typify-palette-actions-left' });
-                    const right = controls.createDiv({ cls: 'typify-palette-actions-right' });
                     const colorContainer = left.createDiv({ cls: 'typify-palette-color-picker' });
                     new ColorComponent(colorContainer)
                         .setValue(preview.baseColor).onChange(value => { preview.baseColor = value; });
                     colorContainer.querySelector('input')?.setAttribute('aria-label', t('base_color_title'));
-                    generate = new ButtonComponent(left).setIcon('refresh-cw').setTooltip(t('palette_regenerate_aria'))
-                        .setDisabled(preview.harmony === null).onClick(() => {
-                            if (!preview.harmony || !previewBox) return;
-                            preview.colors = HARMONY_GENERATORS[preview.harmony](5, preview.baseColor);
-                            renderPreview(previewBox, preview.colors);
-                            add?.setDisabled(!getActivePalette(plugin.settings));
-                        });
-                    generate.buttonEl.addClass('clickable-icon', 'typify-palette-generate-btn');
-                    generate.buttonEl.setAttribute('aria-label', t('palette_regenerate_aria'));
-                    add = new ButtonComponent(right).setIcon('plus').setTooltip(t('palette_add_to_palette_aria'))
+                    add = new ButtonComponent(left).setIcon('plus').setTooltip(t('palette_add_to_palette_aria'))
                         .setDisabled(preview.colors.length === 0 || !getActivePalette(plugin.settings)).onClick(() => {
                             const palette = getActivePalette(plugin.settings);
                             if (!palette || preview.colors.length === 0) return;
@@ -103,6 +96,10 @@ export function createPaletteGenerator(
                         });
                     add.buttonEl.addClass('clickable-icon', 'typify-palette-add-all-btn');
                     add.buttonEl.setAttribute('aria-label', t('palette_add_to_palette_aria'));
+                    const create = new ButtonComponent(controls).setIcon(PALETTE_PLUS_ICON)
+                        .setTooltip(t('palette_create')).onClick(createPalette);
+                    create.buttonEl.addClass('clickable-icon');
+                    create.buttonEl.setAttribute('aria-label', t('palette_create'));
                 }
             }
         ]

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ExtraButtonComponent, Setting } from 'obsidian';
+import { Setting } from 'obsidian';
 import { createPalettePage } from '../src/ui/PalettePage';
 import { createPaletteGeneratorState } from '../src/ui/PaletteSection';
 import { PaletteNameModal } from '../src/ui/PaletteNameModal';
@@ -67,7 +67,6 @@ function setup(context, colors = []) {
         renders++;
         for (const group of definitions) {
             const container = root.createDiv({ cls: group.cls });
-            for (const extra of group.extraButtons ?? []) extra(new ExtraButtonComponent(container));
             for (const item of group.items ?? []) {
                 const setting = new Setting(container);
                 setting.setName(item.name);
@@ -103,9 +102,9 @@ test('generated colors remain a preview until added, and late persistence does n
     const ui = setup(context);
     let finish;
     ui.plugin.saveSettings = () => new Promise(resolve => { finish = resolve; });
-    assert.equal(ui.button('.typify-palette-generate-btn').disabled, true);
+    assert.equal(ui.button('.typify-palette-add-all-btn').disabled, true);
     ui.root.querySelector('.typify-fmt-card').component.callback();
-    ui.button('.typify-palette-generate-btn').callback();
+    assert.equal(ui.button('.typify-palette-add-all-btn').disabled, false);
     assert.deepEqual(ui.colors, []);
     ui.button('.typify-palette-add-all-btn').callback();
     assert.equal(ui.colors.length, 5);
@@ -123,12 +122,10 @@ test('generation respects the per-palette 15-color limit and clearing affects th
     const ui = setup(context, Array(14).fill('#112233'));
     ui.plugin.settings.colorPalettes.push({ id: 'two', name: 'Other', colors: ['#abcdef'] });
     ui.root.querySelector('.typify-fmt-card').component.callback();
-    ui.button('.typify-palette-generate-btn').callback();
     ui.button('.typify-palette-add-all-btn').callback();
     assert.equal(ui.colors.length, 15);
     assert.equal(ui.saves.length, 1);
     ui.root.querySelector('.typify-fmt-card').component.callback();
-    ui.button('.typify-palette-generate-btn').callback();
     ui.button('.typify-palette-add-all-btn').callback();
     assert.equal(ui.colors.length, 15);
     assert.equal(ui.saves.length, 1);
@@ -142,16 +139,14 @@ test('adding generated colors preserves the base and harmony while clearing only
     const baseInput = () => ui.root.findAll('input').find(el => el.attrs['aria-label'] === 'Base color');
     baseInput().component.callback('#2468ac');
     ui.root.querySelector('.typify-fmt-card').component.callback();
-    ui.button('.typify-palette-generate-btn').callback();
     const generated = ui.root.findAll('.typify-palette-preview-seg').map(el => el.style.backgroundColor);
     ui.button('.typify-palette-add-all-btn').callback();
     assert.deepEqual(ui.colors, generated);
     assert.equal(baseInput().value, '#2468ac');
     assert.equal(ui.root.querySelector('.typify-fmt-card').attrs['aria-pressed'], 'true');
     assert(ui.root.querySelector('.typify-fmt-card').classes.has('is-selected'));
-    assert.equal(ui.button('.typify-palette-generate-btn').disabled, false);
     assert.equal(ui.button('.typify-palette-add-all-btn').disabled, true);
-    ui.button('.typify-palette-generate-btn').callback();
+    ui.root.querySelector('.typify-fmt-card').component.callback();
     assert.deepEqual(ui.root.findAll('.typify-palette-preview-seg').map(el => el.style.backgroundColor), generated);
     ui.button('.typify-palette-add-all-btn').callback();
     assert.deepEqual(ui.colors, [...generated, ...generated]);
@@ -162,7 +157,6 @@ test('switching palettes preserves the pending preview and adds it only to the c
     ui.plugin.settings.colorPalettes.push({ id: 'two', name: 'Other', colors: ['#abcdef'] });
     ui.render();
     ui.root.querySelector('.typify-fmt-card').component.callback();
-    ui.button('.typify-palette-generate-btn').callback();
     const generated = ui.root.findAll('.typify-palette-preview-seg').map(el => el.style.backgroundColor);
     ui.byLabel('Use palette Other').callback();
     assert.deepEqual(ui.root.findAll('.typify-palette-preview-seg').map(el => el.style.backgroundColor), generated);
@@ -189,7 +183,6 @@ test('manual addition, editing, and removal update the active palette immediatel
 test('creating from the generated preview, selecting, renaming, and deleting palettes keep stable identities', context => {
     const ui = setup(context, ['#112233']);
     ui.root.querySelector('.typify-fmt-card').component.callback();
-    ui.button('.typify-palette-generate-btn').callback();
     ui.byLabel('Create palette').callback();
     assert.equal(ui.modal.onSave('Pastel'), true);
     const created = ui.plugin.settings.colorPalettes[1];

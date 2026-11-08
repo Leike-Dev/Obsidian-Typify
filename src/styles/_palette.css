@@ -128,7 +128,7 @@
     filter: brightness(1.1);
 }
 
-/* Actions Row (Add, Generate, ColorPicker) */
+/* Actions row (base color, add, create) */
 .typify-palette-actions-row {
     display: flex;
     align-items: center;
@@ -138,18 +138,10 @@
     gap: 8px;
 }
 
-.typify-palette-actions-left,
-.typify-palette-actions-right {
+.typify-palette-actions-left {
     display: flex;
     align-items: center;
     gap: 8px;
-}
-
-.typify-palette-generate-btn {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    white-space: nowrap;
 }
 
 /* Let Obsidian's native theme handle the button colors, borders, and weights.
@@ -159,8 +151,7 @@
     flex-shrink: 0;
 }
 
-.typify-palette-add-all-btn:hover,
-.typify-palette-generate-btn:hover {
+.typify-palette-add-all-btn:hover {
     opacity: 0.9;
 }
 
