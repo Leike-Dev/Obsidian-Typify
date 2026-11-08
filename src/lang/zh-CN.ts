@@ -194,9 +194,7 @@ export const zhCN = {
     'ui_components_title': '其他样式',
     'ui_components_desc': '启用或禁用标签的视觉组件。',
 
-    // 实验性 / 调色板
-    'section_experimental_title': '实验性',
-    'experimental_tag': '实验性',
+    // 调色板
     'custom_palette_toggle_title': '自定义调色板',
     'custom_palette_toggle_desc': '启用调色板管理器（下方），并在创建样式时添加颜色快捷方式。',
     'palette_title': '调色板',

@@ -194,9 +194,7 @@ export const fr = {
     'ui_components_title': 'Autres styles',
     'ui_components_desc': 'Activer ou désactiver les composants visuels des étiquettes.',
 
-    // Expérimental / Palette
-    'section_experimental_title': 'Expérimental',
-    'experimental_tag': 'Expérimental',
+    // Palette
     'custom_palette_toggle_title': 'Palette de couleurs personnalisée',
     'custom_palette_toggle_desc': 'Active le gestionnaire de palettes (ci-dessous) et ajoute des raccourcis de couleur lors de la création de styles.',
     'palette_title': 'Palette de couleurs',

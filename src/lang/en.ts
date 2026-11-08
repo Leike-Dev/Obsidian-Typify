@@ -197,9 +197,7 @@ export const en = {
     'ui_components_title': 'Other styles',
     'ui_components_desc': 'Enable or disable visual components for the tags.',
 
-    // Experimental / Palette
-    'section_experimental_title': 'Experimental',
-    'experimental_tag': 'Experimental',
+    // Palette
     'custom_palette_toggle_title': 'Custom color palette',
     'custom_palette_toggle_desc': 'Enables the palette manager (below) and adds color shortcuts when creating styles.',
     'palette_title': 'Color palette',

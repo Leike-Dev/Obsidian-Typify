@@ -197,9 +197,7 @@ export const ptBR = {
     'ui_components_title': 'Outros estilos',
     'ui_components_desc': 'Ative ou desative os componentes visuais das tags.',
 
-    // Experimental / Paleta
-    'section_experimental_title': 'Experimental',
-    'experimental_tag': 'Experimental',
+    // Paleta
     'custom_palette_toggle_title': 'Paleta de cores personalizada',
     'custom_palette_toggle_desc': 'Habilita o gerenciador de paletas (abaixo) e adiciona atalhos de cor ao criar estilos.',
     'palette_title': 'Paleta de cores',

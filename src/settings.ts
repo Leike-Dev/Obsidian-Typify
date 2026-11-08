@@ -183,7 +183,7 @@ export class CustomStatusIconsSettingTab extends PluginSettingTab {
                             }
                         },
 
-                        // Custom Palette Toggle — needs side-effect + experimental badge
+                        // Custom Palette Toggle — refreshes page visibility
                         {
                             name: t('custom_palette_toggle_title'),
                             desc: t('custom_palette_toggle_desc'),
@@ -195,14 +195,10 @@ export class CustomStatusIconsSettingTab extends PluginSettingTab {
                                         await this.plugin.saveSettings({});
                                         this.update();
                                     }));
-
-                                const nameEl = setting.nameEl;
-                                nameEl.setText(t('custom_palette_toggle_title') + ' ');
-                                nameEl.createSpan({ text: t('experimental_tag'), cls: 'typify-experimental-tag' });
                             }
                         },
 
-                        // Favicons Toggle — needs side-effect + experimental badge
+                        // Favicons Toggle — updates the cache and page visibility
                         {
                             name: t('favicon_manager_title'),
                             desc: t('favicon_manager_toggle_desc'),
@@ -219,26 +215,10 @@ export class CustomStatusIconsSettingTab extends PluginSettingTab {
                                         await this.plugin.saveSettings({ rebuildStyles: true });
                                         this.update();
                                     }));
-
-                                const favNameEl = setting.nameEl;
-                                favNameEl.setText(t('favicon_manager_title') + ' ');
-                                favNameEl.createSpan({ text: t('experimental_tag'), cls: 'typify-experimental-tag' });
                             }
                         }
                     ]
-                }
-            ]
-        });
-
-        // ================================================================
-        // SECTION: EXPERIMENTAL (conditional on palette or favicons)
-        // ================================================================
-        defs.push({
-            type: 'group' as const,
-            heading: t('section_experimental_title'),
-            cls: 'typify-experimental-heading',
-            visible: () => this.plugin.settings.enableCustomPalette || this.plugin.settings.enableFavicons,
-            items: [
+                },
                 // Palette Manager
                 {
                     ...createPalettePage(this.plugin, () => { this.update(); }, this.paletteGeneratorState),

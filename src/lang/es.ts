@@ -194,9 +194,7 @@ export const es = {
     'ui_components_title': 'Otros estilos',
     'ui_components_desc': 'Habilita o deshabilita componentes visuales de las etiquetas.',
 
-    // Experimental / Paleta
-    'section_experimental_title': 'Experimental',
-    'experimental_tag': 'Experimental',
+    // Paleta
     'custom_palette_toggle_title': 'Paleta de colores personalizada',
     'custom_palette_toggle_desc': 'Habilita el gestor de paletas (abajo) y añade atajos de color al crear estilos.',
     'palette_title': 'Paleta de colores',
