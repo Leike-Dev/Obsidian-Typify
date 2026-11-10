@@ -57,7 +57,7 @@ export async function importSettings(plugin: TypifyPlugin, text: string): Promis
     const validStyles = validateStatusStyles(data.statusStyles as Record<string, unknown>[]);
     const skipped = data.statusStyles.length - validStyles.length;
 
-    if (validStyles.length === 0) {
+    if (data.statusStyles.length > 0 && validStyles.length === 0) {
         new Notice(t('import_no_valid_styles'));
         return false;
     }
@@ -67,7 +67,7 @@ export async function importSettings(plugin: TypifyPlugin, text: string): Promis
     const oldEnableCustomIcons = plugin.settings.enableCustomIcons;
     const oldEnableFavicons = plugin.settings.enableFavicons;
 
-    if (typeof data.targetProperty === 'string' && data.targetProperty.trim()) {
+    if (typeof data.targetProperty === 'string') {
         changes.targetProperty = data.targetProperty;
     }
     if (typeof data.hideRemoveButton === 'string' && ['none', 'properties', 'bases', 'both'].includes(data.hideRemoveButton)) {

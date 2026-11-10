@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import TypifyPlugin from '../src/main';
 import { DEFAULT_SETTINGS } from '../src/types';
-import { importSettings } from '../src/utils/settings-transfer';
+import { exportSettings, importSettings } from '../src/utils/settings-transfer';
 
 const oldStyle = { name: 'Original', styleValue: 'Original', baseColor: '#112233', icon: '' };
 const newStyle = { name: 'Imported', styleValue: 'Imported', baseColor: '#445566', icon: '' };
@@ -10,6 +10,7 @@ const backup = (settings = {}) => JSON.stringify({ statusStyles: [newStyle], ...
 
 function createPlugin(settings = {}) {
     const plugin = Object.create(TypifyPlugin.prototype);
+    plugin.manifest = { version: '1.6.0' };
     plugin.settings = structuredClone({ ...DEFAULT_SETTINGS, statusStyles: [oldStyle], ...settings });
     plugin.settingsSaveQueue = Promise.resolve();
     let disk = JSON.stringify(plugin.settings);
@@ -195,4 +196,86 @@ test('ordinary saves still apply visual changes immediately and serialize their 
     await Promise.all([first, second]);
     assert.equal(writes, 2);
     assert.equal(events.includes('read'), false);
+});
+
+test('exported backups without styles restore their palettes and clear target properties', async () => {
+    const { plugin: source } = createPlugin({
+        statusStyles: [], targetProperty: '', enableCustomPalette: true,
+        colorPalettes: [{ id: 'saved', name: 'Saved palette', colors: ['#abcdef'] }], activePaletteId: 'saved',
+    });
+    const { plugin, saved } = createPlugin({
+        targetProperty: 'status',
+        colorPalettes: [{ id: 'old', name: 'Old palette', colors: ['#112233'] }], activePaletteId: 'old',
+    });
+    assert.equal(await importSettings(plugin, exportSettings(source)), true);
+    assert.deepEqual(plugin.settings.statusStyles, []);
+    assert.equal(plugin.settings.targetProperty, '');
+    assert.deepEqual(plugin.getTargetProperties(), []);
+    assert.deepEqual(plugin.settings.colorPalettes, source.settings.colorPalettes);
+    assert.equal(plugin.settings.activePaletteId, 'saved');
+    assert.equal(plugin.settings.enableCustomPalette, true);
+    assert.deepEqual(saved(), plugin.settings);
+});
+
+test('an empty style list clears styles while omitted fields keep their current values', async () => {
+    const { plugin, saved } = createPlugin({ targetProperty: 'status', enableLinkStyles: true });
+    assert.equal(await importSettings(plugin, JSON.stringify({ statusStyles: [] })), true);
+    assert.deepEqual(plugin.settings.statusStyles, []);
+    assert.equal(plugin.settings.targetProperty, 'status');
+    assert.equal(plugin.settings.enableLinkStyles, true);
+    assert.deepEqual(saved(), plugin.settings);
+});
+
+test('an empty target property string clears properties while retaining valid imported styles', async () => {
+    const { plugin, saved } = createPlugin({ targetProperty: 'status, category' });
+    assert.deepEqual(plugin.getTargetProperties(), ['status', 'category']);
+    assert.equal(await importSettings(plugin, backup({ targetProperty: '' })), true);
+    assert.deepEqual(plugin.settings.statusStyles, [newStyle]);
+    assert.equal(plugin.settings.targetProperty, '');
+    assert.deepEqual(plugin.getTargetProperties(), []);
+    assert.deepEqual(saved(), plugin.settings);
+});
+
+test('missing style lists and nonempty lists containing only invalid styles are rejected', async () => {
+    for (const data of [{}, { statusStyles: null }, { statusStyles: {} }, { statusStyles: [null, {}, { name: 'Invalid', baseColor: 'invalid' }] }]) {
+        const { plugin, saved, events } = createPlugin({ targetProperty: 'status' });
+        const original = structuredClone(plugin.settings);
+        assert.equal(await importSettings(plugin, JSON.stringify({ ...data, targetProperty: '' })), false);
+        assert.deepEqual(plugin.settings, original);
+        assert.deepEqual(saved(), original);
+        assert.deepEqual(events, []);
+    }
+});
+
+test('target property values of the wrong type keep the current properties', async () => {
+    for (const value of [null, 0, [], {}]) {
+        const { plugin, saved } = createPlugin({ targetProperty: 'status' });
+        assert.equal(await importSettings(plugin, backup({ targetProperty: value })), true);
+        assert.equal(plugin.settings.targetProperty, 'status');
+        assert.deepEqual(saved(), plugin.settings);
+    }
+});
+
+test('empty imports retain current settings when writing fails and can be retried', async () => {
+    const { plugin, control, saved } = createPlugin({ targetProperty: 'status' });
+    const original = structuredClone(plugin.settings);
+    const text = JSON.stringify({ statusStyles: [], targetProperty: '' });
+    control.write = 'silent';
+    await assert.rejects(importSettings(plugin, text), /could not be verified/);
+    assert.deepEqual(plugin.settings, original);
+    assert.deepEqual(saved(), original);
+    control.write = 'ok';
+    assert.equal(await importSettings(plugin, text), true);
+    assert.deepEqual(plugin.settings.statusStyles, []);
+    assert.equal(plugin.settings.targetProperty, '');
+    assert.deepEqual(saved(), plugin.settings);
+});
+
+test('legacy palettes migrate even when the backup contains zero styles', async () => {
+    const { plugin, saved } = createPlugin();
+    assert.equal(await importSettings(plugin, JSON.stringify({ statusStyles: [], customPalette: ['#123456'] })), true);
+    assert.deepEqual(plugin.settings.statusStyles, []);
+    assert.deepEqual(plugin.settings.colorPalettes[0].colors, ['#123456']);
+    assert.equal(plugin.settings.activePaletteId, plugin.settings.colorPalettes[0].id);
+    assert.deepEqual(saved(), plugin.settings);
 });
