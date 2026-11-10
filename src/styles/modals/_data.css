@@ -52,6 +52,11 @@
     min-width: min(10em, 100%);
 }
 
+.typify-data-context .setting-item-control select.dropdown {
+    width: auto;
+    max-width: 100%;
+}
+
 .typify-data-textarea {
     display: block;
     width: 100%;
