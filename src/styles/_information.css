@@ -47,16 +47,34 @@
     outline-offset: var(--size-2-1);
 }
 .typify-information [hidden] { display: none; }
-.typify-information-panel .typify-sort-chips {
+.typify-information .typify-information-panel .typify-sort-chips {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--size-4-2);
+    gap: var(--size-2-3);
     margin-bottom: 0;
 }
 .typify-information-filters .typify-sort-chips { width: 100%; }
 .typify-information .typify-information-panel button.typify-sort-chip {
     box-shadow: none;
     height: auto;
+    padding: var(--size-4-1) var(--size-4-2);
+    border: var(--border-width) solid var(--background-modifier-border);
+    border-radius: var(--pill-radius);
+    background-color: transparent;
+    color: var(--text-muted);
+    font-size: var(--font-ui-smaller);
+    line-height: inherit;
+    opacity: 1;
+    cursor: var(--cursor);
+    transition: none;
+}
+.typify-information .typify-information-panel button.typify-sort-chip:hover {
+    border-color: var(--background-modifier-border-hover);
+    color: var(--text-normal);
+}
+.typify-information .typify-information-panel button.typify-sort-chip:focus-visible {
+    outline: var(--size-2-1) solid var(--background-modifier-border-focus);
+    outline-offset: calc(-1 * var(--size-2-1));
 }
 .typify-information .typify-information-panel button.typify-sort-chip.is-active {
     background: var(--interactive-accent);
