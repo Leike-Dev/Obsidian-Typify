@@ -153,7 +153,7 @@ export default class TypifyPlugin extends Plugin {
         this.settings.statusStyles = migrateStyleValues(this.settings.statusStyles);
     }
 
-    async saveSettings(options: SaveOptions): Promise<void> {
+    applySettings(options: SaveOptions): void {
         const {
             rebuildStyles = false,
             updateBodyClasses = false,
@@ -175,10 +175,33 @@ export default class TypifyPlugin extends Plugin {
         if (reprocessPills && this.domManager) {
             this.domManager.reprocessAllPills();
         }
+    }
+
+    async saveSettings(options: SaveOptions, importedSettings?: Partial<CustomStatusIconsSettings>): Promise<void> {
+        const changes = importedSettings
+            ? JSON.parse(JSON.stringify(importedSettings)) as Partial<CustomStatusIconsSettings>
+            : undefined;
+        if (!changes) this.applySettings(options);
 
         // Keep the interface responsive: visual effects are synchronous and disk
         // writes are serialized afterwards so rapid changes cannot finish out of order.
-        const saveOperation = this.settingsSaveQueue.then(() => this.saveData(this.settings));
+        const saveOperation = this.settingsSaveQueue.then(async () => {
+            if (!changes) {
+                await this.saveData(this.settings);
+                return;
+            }
+
+            // Obsidian can resolve saveData even when the underlying write fails.
+            // Keep imported settings inactive until the saved JSON is confirmed.
+            const serialized = JSON.stringify({ ...this.settings, ...changes });
+            await this.saveData(JSON.parse(serialized));
+            const saved: unknown = await this.loadData();
+            if (JSON.stringify(saved) !== serialized) {
+                throw new Error('Imported settings could not be verified on disk.');
+            }
+            Object.assign(this.settings, changes);
+            this.applySettings(options);
+        });
         this.settingsSaveQueue = saveOperation.catch((error: unknown) => {
             console.error('[Typify] Failed to save settings:', error);
         });

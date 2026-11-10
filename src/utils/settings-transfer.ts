@@ -1,5 +1,6 @@
 import { Notice } from 'obsidian';
 import type TypifyPlugin from '../main';
+import type { CustomStatusIconsSettings } from '../types';
 import { t } from '../lang/helpers';
 import { validateStatusStyles } from './style-validator';
 import { migratePaletteSettings } from './palette-settings';
@@ -61,61 +62,65 @@ export async function importSettings(plugin: TypifyPlugin, text: string): Promis
         return false;
     }
 
-    // Apply settings
+    // Prepare changes without modifying the active settings.
+    const changes: Partial<CustomStatusIconsSettings> = { statusStyles: validStyles };
     const oldEnableCustomIcons = plugin.settings.enableCustomIcons;
     const oldEnableFavicons = plugin.settings.enableFavicons;
 
     if (typeof data.targetProperty === 'string' && data.targetProperty.trim()) {
-        plugin.settings.targetProperty = data.targetProperty;
+        changes.targetProperty = data.targetProperty;
     }
     if (typeof data.hideRemoveButton === 'string' && ['none', 'properties', 'bases', 'both'].includes(data.hideRemoveButton)) {
-        plugin.settings.hideRemoveButton = data.hideRemoveButton as 'none' | 'properties' | 'bases' | 'both';
+        changes.hideRemoveButton = data.hideRemoveButton as 'none' | 'properties' | 'bases' | 'both';
     }
     if (typeof data.hideRemoveButtonHover === 'boolean') {
-        plugin.settings.hideRemoveButtonHover = data.hideRemoveButtonHover;
+        changes.hideRemoveButtonHover = data.hideRemoveButtonHover;
     }
     if (typeof data.enableLinkStyles === 'boolean') {
-        plugin.settings.enableLinkStyles = data.enableLinkStyles;
+        changes.enableLinkStyles = data.enableLinkStyles;
     }
     if (typeof data.enableCustomPalette === 'boolean') {
-        plugin.settings.enableCustomPalette = data.enableCustomPalette;
+        changes.enableCustomPalette = data.enableCustomPalette;
     }
     if (Array.isArray(data.colorPalettes) || Array.isArray(data.customPalette)) {
-        Object.assign(plugin.settings, migratePaletteSettings(data, t('palette_default_name')));
+        Object.assign(changes, migratePaletteSettings(data, t('palette_default_name')));
     }
     if (typeof data.enableFavicons === 'boolean') {
-        plugin.settings.enableFavicons = data.enableFavicons;
+        changes.enableFavicons = data.enableFavicons;
     }
     if (typeof data.autoFetchFavicons === 'boolean') {
-        plugin.settings.autoFetchFavicons = data.autoFetchFavicons;
+        changes.autoFetchFavicons = data.autoFetchFavicons;
     }
     if (typeof data.faviconProvider === 'string' && ['google', 'duckduckgo', 'direct'].includes(data.faviconProvider)) {
-        plugin.settings.faviconProvider = data.faviconProvider as 'google' | 'duckduckgo' | 'direct';
+        changes.faviconProvider = data.faviconProvider as 'google' | 'duckduckgo' | 'direct';
     }
     if (typeof data.enableCustomIcons === 'boolean') {
-        plugin.settings.enableCustomIcons = data.enableCustomIcons;
+        changes.enableCustomIcons = data.enableCustomIcons;
     }
 
-    plugin.settings.statusStyles = validStyles;
-
-    // Handle side-effects for managers BEFORE saving, so buildCache sees the loaded assets
-    if (plugin.settings.enableCustomIcons !== oldEnableCustomIcons) {
-        if (plugin.settings.enableCustomIcons) {
+    // Load newly enabled assets before applying styles. Disabling waits for a
+    // confirmed save so failed imports keep the current caches and appearance.
+    try {
+        if (changes.enableCustomIcons === true && !oldEnableCustomIcons) {
             await plugin.customIconsManager.initialize();
-        } else {
+        }
+        if (changes.enableFavicons === true && !oldEnableFavicons) {
+            await plugin.faviconManager.initialize();
+        }
+        await plugin.saveSettings({}, changes);
+    } catch (error) {
+        if (changes.enableCustomIcons === true && !oldEnableCustomIcons && !plugin.settings.enableCustomIcons) {
             plugin.customIconsManager.clear();
         }
-    }
-
-    if (plugin.settings.enableFavicons !== oldEnableFavicons) {
-        if (plugin.settings.enableFavicons) {
-            await plugin.faviconManager.initialize();
-        } else {
+        if (changes.enableFavicons === true && !oldEnableFavicons && !plugin.settings.enableFavicons) {
             plugin.faviconManager.cleanupActiveUrls();
         }
+        throw error;
     }
 
-    await plugin.saveSettings({ rebuildStyles: true, updateBodyClasses: true });
+    if (changes.enableCustomIcons === false && oldEnableCustomIcons) plugin.customIconsManager.clear();
+    if (changes.enableFavicons === false && oldEnableFavicons) plugin.faviconManager.cleanupActiveUrls();
+    plugin.applySettings({ rebuildStyles: true, updateBodyClasses: true });
 
     if (skipped > 0) {
         new Notice(t('import_partial_success')

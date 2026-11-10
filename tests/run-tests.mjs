@@ -25,6 +25,11 @@ const testMocks = {
                 export const requestUrl = async () => ({ status: 404, headers: {}, arrayBuffer: null });
                 export const setIcon = () => {};
                 export const setTooltip = (el, label) => { el.tooltip = label; };
+                export const addIcon = () => {};
+                export const removeIcon = () => {};
+                export class Plugin {}
+                export class PluginSettingTab {}
+                export class TextAreaComponent {}
                 export class AbstractInputSuggest {
                     constructor(app, inputEl) { this.inputEl = inputEl; }
                     onSelect(callback) { this.callback = callback; return this; }
@@ -178,6 +183,7 @@ try {
             'tests/diagnostic-report.test.mjs',
             'tests/favicons-view.test.mjs',
             'tests/import-roundtrip.test.mjs',
+            'tests/import-persistence.test.mjs',
             'tests/save-settings.test.mjs',
             'tests/i18n-keys.test.mjs',
             'tests/emojis.test.mjs',

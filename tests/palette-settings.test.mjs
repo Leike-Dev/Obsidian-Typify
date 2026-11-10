@@ -52,7 +52,11 @@ function plugin() {
         settings: structuredClone(DEFAULT_SETTINGS),
         manifest: { version: '1.6.0' },
         saves,
-        async saveSettings(options) { saves.push({ options, data: structuredClone(this.settings) }); },
+        async saveSettings(options, changes) {
+            Object.assign(this.settings, changes);
+            saves.push({ options, data: structuredClone(this.settings) });
+        },
+        applySettings() {},
     };
 }
 

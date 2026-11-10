@@ -1,0 +1,198 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import TypifyPlugin from '../src/main';
+import { DEFAULT_SETTINGS } from '../src/types';
+import { importSettings } from '../src/utils/settings-transfer';
+
+const oldStyle = { name: 'Original', styleValue: 'Original', baseColor: '#112233', icon: '' };
+const newStyle = { name: 'Imported', styleValue: 'Imported', baseColor: '#445566', icon: '' };
+const backup = (settings = {}) => JSON.stringify({ statusStyles: [newStyle], ...settings });
+
+function createPlugin(settings = {}) {
+    const plugin = Object.create(TypifyPlugin.prototype);
+    plugin.settings = structuredClone({ ...DEFAULT_SETTINGS, statusStyles: [oldStyle], ...settings });
+    plugin.settingsSaveQueue = Promise.resolve();
+    let disk = JSON.stringify(plugin.settings);
+    const control = { write: 'ok', read: 'ok' };
+    const events = [];
+    const resources = { icons: plugin.settings.enableCustomIcons, favicons: plugin.settings.enableFavicons };
+    plugin.saveData = async data => {
+        events.push('write');
+        if (control.write === 'throw') throw new Error('Write failed');
+        if (control.write !== 'silent') disk = JSON.stringify(data);
+    };
+    plugin.loadData = async () => {
+        events.push('read');
+        if (control.read === 'throw') throw new Error('Read failed');
+        return control.read === 'empty' ? null : JSON.parse(disk);
+    };
+    plugin.customIconsManager = {
+        async initialize() { resources.icons = true; },
+        clear() { resources.icons = false; events.push('clear-icons'); },
+    };
+    plugin.faviconManager = {
+        async initialize() { resources.favicons = true; },
+        cleanupActiveUrls() { resources.favicons = false; events.push('clear-favicons'); },
+    };
+    plugin.styleManager = {
+        buildCache() {
+            events.push('styles');
+            assert.equal(resources.icons, plugin.settings.enableCustomIcons);
+            assert.equal(resources.favicons, plugin.settings.enableFavicons);
+        },
+    };
+    plugin.updateBodyClasses = () => { events.push('classes'); };
+    plugin.domManager = { reprocessAllPills() { events.push('pills'); } };
+    return { plugin, control, events, resources, saved: () => JSON.parse(disk) };
+}
+
+test('imports become active only after the saved JSON is confirmed', async () => {
+    const { plugin, events, saved } = createPlugin();
+    const original = structuredClone(plugin.settings);
+    const originalReference = plugin.settings;
+    let release;
+    let started;
+    const waiting = new Promise(resolve => { release = resolve; });
+    const writing = new Promise(resolve => { started = resolve; });
+    const saveData = plugin.saveData;
+    plugin.saveData = async data => { started(); await waiting; await saveData(data); };
+
+    const importing = importSettings(plugin, backup({ enableCustomIcons: true, enableFavicons: true }));
+    await writing;
+    assert.deepEqual(plugin.settings, original);
+    assert.deepEqual(saved(), original);
+    assert.deepEqual(events, []);
+    release();
+    assert.equal(await importing, true);
+    assert.equal(plugin.settings, originalReference);
+    assert.deepEqual(plugin.settings.statusStyles, [newStyle]);
+    assert.deepEqual(saved(), plugin.settings);
+    assert.deepEqual(events, ['write', 'read', 'styles', 'classes', 'pills']);
+});
+
+test('silent write failures preserve current settings, assets and later ordinary saves', async () => {
+    const { plugin, control, events, resources, saved } = createPlugin({
+        enableCustomIcons: true, enableFavicons: true, targetProperty: 'original',
+    });
+    const original = structuredClone(plugin.settings);
+    control.write = 'silent';
+    await assert.rejects(importSettings(plugin, backup({
+        enableCustomIcons: false, enableFavicons: false, targetProperty: 'replacement',
+    })), /could not be verified/);
+    assert.deepEqual(plugin.settings, original);
+    assert.deepEqual(saved(), original);
+    assert.deepEqual(resources, { icons: true, favicons: true });
+    assert.deepEqual(events, ['write', 'read']);
+
+    control.write = 'ok';
+    await plugin.saveSettings({});
+    assert.deepEqual(saved(), original);
+});
+
+for (const [operation, mode, message] of [
+    ['write', 'throw', /Write failed/],
+    ['read', 'throw', /Read failed/],
+    ['read', 'empty', /could not be verified/],
+]) {
+    test('failed import confirmation preserves the active state for ' + operation + ' ' + mode, async () => {
+        const { plugin, control, events } = createPlugin();
+        const original = structuredClone(plugin.settings);
+        control[operation] = mode;
+        await assert.rejects(importSettings(plugin, backup()), message);
+        assert.deepEqual(plugin.settings, original);
+        assert.equal(events.includes('styles'), false);
+        assert.equal(events.includes('classes'), false);
+        assert.equal(events.includes('pills'), false);
+    });
+}
+
+test('an import can be retried after failure without retaining newly prepared assets', async () => {
+    const { plugin, control, resources, saved } = createPlugin();
+    control.write = 'silent';
+    const text = backup({ enableCustomIcons: true, enableFavicons: true });
+    await assert.rejects(importSettings(plugin, text));
+    assert.deepEqual(resources, { icons: false, favicons: false });
+    assert.equal(plugin.settings.enableCustomIcons, false);
+    assert.equal(plugin.settings.enableFavicons, false);
+
+    control.write = 'ok';
+    assert.equal(await importSettings(plugin, text), true);
+    assert.deepEqual(plugin.settings.statusStyles, [newStyle]);
+    assert.deepEqual(resources, { icons: true, favicons: true });
+    assert.deepEqual(saved(), plugin.settings);
+});
+
+test('successful imports release disabled assets before rebuilding styles', async () => {
+    const { plugin, events, saved } = createPlugin({ enableCustomIcons: true, enableFavicons: true });
+    assert.equal(await importSettings(plugin, backup({ enableCustomIcons: false, enableFavicons: false })), true);
+    assert.deepEqual(events, ['write', 'read', 'clear-icons', 'clear-favicons', 'styles', 'classes', 'pills']);
+    assert.deepEqual(saved(), plugin.settings);
+});
+
+test('failure while preparing imported assets leaves the current settings and file intact', async () => {
+    const { plugin, saved, events, resources } = createPlugin();
+    const original = structuredClone(plugin.settings);
+    plugin.customIconsManager.initialize = async () => {
+        resources.icons = true;
+        throw new Error('Cannot load icons');
+    };
+    await assert.rejects(importSettings(plugin, backup({ enableCustomIcons: true })), /Cannot load icons/);
+    assert.deepEqual(plugin.settings, original);
+    assert.deepEqual(saved(), original);
+    assert.deepEqual(events, ['clear-icons']);
+    assert.equal(resources.icons, false);
+});
+
+test('imports wait for earlier saves and retain settings absent from the backup', async () => {
+    const { plugin, saved } = createPlugin();
+    let release;
+    let started;
+    const waiting = new Promise(resolve => { release = resolve; });
+    const writing = new Promise(resolve => { started = resolve; });
+    const saveData = plugin.saveData;
+    let writes = 0;
+    plugin.saveData = async data => {
+        writes++;
+        if (writes === 1) { started(); await waiting; }
+        await saveData(data);
+    };
+    const earlierSave = plugin.saveSettings({});
+    await writing;
+    const importing = importSettings(plugin, backup());
+    plugin.settings.lastSeenVersion = '1.6.0';
+    plugin.settings.recentIcons = ['activity'];
+    assert.equal(writes, 1);
+    assert.deepEqual(plugin.settings.statusStyles, [oldStyle]);
+    release();
+    await earlierSave;
+    assert.equal(await importing, true);
+    assert.equal(writes, 2);
+    assert.equal(plugin.settings.lastSeenVersion, '1.6.0');
+    assert.deepEqual(plugin.settings.recentIcons, ['activity']);
+    assert.deepEqual(saved(), plugin.settings);
+});
+
+test('ordinary saves still apply visual changes immediately and serialize their writes', async () => {
+    const { plugin, events } = createPlugin();
+    let release;
+    let started;
+    const waiting = new Promise(resolve => { release = resolve; });
+    const writing = new Promise(resolve => { started = resolve; });
+    let writes = 0;
+    const saveData = plugin.saveData;
+    plugin.saveData = async data => {
+        writes++;
+        if (writes === 1) { started(); await waiting; }
+        await saveData(data);
+    };
+    const first = plugin.saveSettings({ rebuildStyles: true, updateBodyClasses: true });
+    assert.deepEqual(events, ['styles', 'classes', 'pills']);
+    await writing;
+    const second = plugin.saveSettings({});
+    await Promise.resolve();
+    assert.equal(writes, 1);
+    release();
+    await Promise.all([first, second]);
+    assert.equal(writes, 2);
+    assert.equal(events.includes('read'), false);
+});
