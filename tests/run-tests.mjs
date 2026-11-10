@@ -29,7 +29,14 @@ const testMocks = {
                 export const removeIcon = () => {};
                 export class Plugin {}
                 export class PluginSettingTab {}
-                export class TextAreaComponent {}
+                export class TextAreaComponent {
+                    constructor(el) { this.inputEl = el.createEl('textarea'); this.inputEl.component = this; }
+                    setValue(value) { this.inputEl.value = value; return this; }
+                    getValue() { return this.inputEl.value ?? ''; }
+                    setPlaceholder(value) { this.inputEl.setAttribute('placeholder', value); return this; }
+                    setDisabled(value) { this.inputEl.disabled = value; return this; }
+                    onChange(callback) { this.callback = callback; return this; }
+                }
                 export class AbstractInputSuggest {
                     constructor(app, inputEl) { this.inputEl = inputEl; }
                     onSelect(callback) { this.callback = callback; return this; }
@@ -60,6 +67,14 @@ const testMocks = {
                     setName(value) { this.nameEl.setText(value); return this; }
                     setDesc(value) { this.descEl.setText(value); return this; }
                     setHeading() { this.settingEl.addClass('setting-item-heading'); return this; }
+                    setClass(value) { this.settingEl.addClass(value); return this; }
+                    addDropdown(callback) {
+                        const dropdown = new DropdownComponent(this.controlEl);
+                        dropdown.selectEl = this.controlEl.createEl('select');
+                        dropdown.selectEl.component = dropdown;
+                        callback(dropdown);
+                        return this;
+                    }
                 }
                 export class SettingGroup {
                     constructor(el) {
@@ -121,7 +136,7 @@ const testMocks = {
                     constructor(el) { this.selectEl = { empty() {}, createEl: () => ({}), addClass() {}, setAttribute() {} }; }
                     addOption() { return this; }
                     onChange(callback) { this.callback = callback; return this; }
-                    setValue() { return this; }
+                    setValue(value) { this.selectEl.value = value; return this; }
                 }
                 export class SearchComponent { 
                     constructor(el) { this.inputEl = { addClass: () => {} }; }
@@ -181,6 +196,7 @@ try {
             'tests/palette-page.test.mjs',
             'tests/palette-settings.test.mjs',
             'tests/diagnostic-report.test.mjs',
+            'tests/data-management-page.test.mjs',
             'tests/favicons-view.test.mjs',
             'tests/import-roundtrip.test.mjs',
             'tests/import-persistence.test.mjs',

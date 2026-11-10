@@ -18,6 +18,7 @@ export class DataManagementPage extends SettingPage {
     private importDraft = '';
     private diagnosticReport = '';
     private diagnosticContext = '';
+    private refreshDiagnostic?: () => void;
     private importing = false;
 
     constructor(private plugin: TypifyPlugin, private onImport: () => void) {
@@ -84,6 +85,7 @@ export class DataManagementPage extends SettingPage {
         this.importDraft = '';
         this.diagnosticReport = '';
         this.diagnosticContext = '';
+        this.refreshDiagnostic = undefined;
         this.containerEl.empty();
         this.containerEl.removeClass('typify-data-page');
         super.hide();
@@ -131,6 +133,7 @@ export class DataManagementPage extends SettingPage {
             if (!imported) return;
             this.importDraft = '';
             input.setValue('');
+            if (this.diagnosticReport) this.refreshDiagnostic?.();
             this.onImport();
         });
     }
@@ -156,6 +159,7 @@ export class DataManagementPage extends SettingPage {
             copy.setDisabled(false);
         };
         generate.onClick(generateReport);
+        this.refreshDiagnostic = generateReport;
 
         const context = new Setting(group.listEl)
             .setClass('typify-data-context')
