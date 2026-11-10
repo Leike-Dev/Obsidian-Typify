@@ -34,7 +34,8 @@ Poderoso e simples de usar, o Typify permite que você customize suas propriedad
 - **Três estilos de tags e formatos para escolher**
 - **Ícones customizados** 
 - **Cores adaptáveis para modo claro e escuro de forma automática**
-- **Links customizados** 
+- **Links customizados**
+- **Diagnóstico local**
 
 ✨ Quer ver tudo o que o Typify pode fazer? Confira a 
 [lista completa de recursos e guias detalhados](features/README_pt.md).
@@ -63,6 +64,10 @@ Poderoso e simples de usar, o Typify permite que você customize suas propriedad
 
 
 ## ![Avisos](assets/images/Section_Banner/pt_BR/04_Avisos.svg)
+
+> [!Info]
+> Para gerar um diagnóstico, abra **Configurações do Typify → Gerenciamento de dados → Diagnóstico**. Clique em **Gerar diagnóstico**, revise a prévia e copie o texto para compartilhar quando necessário. O relatório contém versões, sistema operacional, estado dos recursos e contagens. A geração é local e o compartilhamento é manual.
+
 > [!Warning]  
 > A importação de configurações **substitui todos os estilos existentes**. Estilos criados após o backup serão perdidos.
 
@@ -159,7 +164,6 @@ Poderoso e simples de usar, o Typify permite que você customize suas propriedad
 \
 Aqui estão alguns dos recursos e melhorias planejados para futuras atualizações:
 
-- **🪤 Diagnóstico de Erros**: Um painel para diagnosticar problemas do plugin e gerar um relatório para facilitar a solução de problemas.
 - **🏳️‍🌈 Múltiplas Cores**: Novo painel para ter e gerenciar múltiplos cartões de cores.
 - **🎲 Tags Numéricas**: Expansão do estilo Typify para o tipo número, permitindo a criação de estilos personalizados para tags de número. *(Avaliando)*
 - **🔮 Padding da Pílula**: Ajuste o tamanho e comprimento das pílulas, bem como o tamanho da fonte e do ícone. *(Congelado)*

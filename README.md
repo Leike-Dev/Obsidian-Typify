@@ -34,6 +34,7 @@ Powerful and simple to use, Typify allows you to customize your Obsidian propert
 - **Custom icons**
 - **Adaptable colors for light and dark mode automatically**
 - **Custom links**
+- **Local diagnostics**
 
 ✨ Want to see everything Typify can do? Check out the 
 [complete list of features and detailed guides](docs/features/README.md).
@@ -62,6 +63,10 @@ It's very simple to transform your properties!
 
 
 ## ![Notices](docs/assets/images/Section_Banner/en/04_Notices.svg)
+
+> [!Info]
+> To generate a diagnostic report, open **Typify settings → Data management → Diagnostics**. Click **Generate report**, review the preview, then copy it to share when needed. The report contains versions, the operating system, feature states and counts. Generation is local and sharing is manual.
+
 > [!Warning]  
 > Importing settings **replaces all existing styles**. Styles created after the backup will be lost.
 
@@ -158,7 +163,6 @@ It's very simple to transform your properties!
 
 Here are some of the features and improvements planned for future updates:
 
-- **🪤 Error Diagnostics**: A panel to diagnose plugin issues and generate a report to facilitate troubleshooting.
 - **🏳️‍🌈 Multiple Colors**: New panel to have and manage multiple color cards.
 - **🎲 Numeric Tags**: Expansion of Typify style to the number type, allowing the creation of custom styles for number tags. *(Evaluating)*
 - **🔮 Pill Padding**: Adjust the size and length of the pills, as well as the font and icon size. *(Frozen)*

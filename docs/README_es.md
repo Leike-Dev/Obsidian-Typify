@@ -34,6 +34,7 @@ Potente y fácil de usar, Typify te permite personalizar tus propiedades de Obsi
 - **Íconos personalizados**
 - **Colores adaptables para modo claro y oscuro automáticamente**
 - **Enlaces personalizados**
+- **Diagnóstico local**
 
 ✨ ¿Quieres ver todo lo que Typify puede hacer? Consulta la 
 [lista completa de características y guías detalladas](features/README_es.md).
@@ -62,6 +63,10 @@ Potente y fácil de usar, Typify te permite personalizar tus propiedades de Obsi
 
 
 ## ![Avisos](assets/images/Section_Banner/es/04_Avisos.svg)
+
+> [!Info]
+> Para generar un diagnóstico, abre **Configuración de Typify → Gestión de datos → Diagnóstico**. Haz clic en **Generar diagnóstico**, revisa la vista previa y copia el texto para compartirlo cuando sea necesario. El informe contiene versiones, sistema operativo, estado de las funciones y recuentos. La generación es local y el envío es manual.
+
 > [!Warning]  
 > La importación de configuraciones **reemplaza todos los estilos existentes**. Los estilos creados después del respaldo se perderán.
 
@@ -158,7 +163,6 @@ Potente y fácil de usar, Typify te permite personalizar tus propiedades de Obsi
 
 Aquí tienes algunas de las características y mejoras planeadas para futuras actualizaciones:
 
-- **🪤 Diagnóstico de Errores**: Un panel para diagnosticar problemas del plugin y generar un informe para facilitar la resolución de problemas.
 - **🏳️‍🌈 Múltiples Colores**: Nuevo panel para tener y administrar múltiples tarjetas de colores.
 - **🎲 Etiquetas Numéricas**: Expansión del estilo Typify al tipo número, permitiendo la creación de estilos personalizados para etiquetas numéricas. *(Evaluando)*
 - **🔮 Padding de la Píldora**: Ajusta el tamaño y la longitud de las píldoras, así como el tamaño de la fuente y del ícono. *(Congelado)*

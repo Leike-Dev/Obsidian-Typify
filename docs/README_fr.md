@@ -34,6 +34,7 @@ Puissant et simple à utiliser, Typify vous permet de personnaliser vos proprié
 - **Icônes personnalisées**
 - **Couleurs adaptables pour les modes clair et sombre automatiquement**
 - **Liens personnalisés**
+- **Diagnostic local**
 
 ✨ Voulez-vous voir tout ce que Typify peut faire ? Consultez la 
 [liste complète des fonctionnalités et les guides détaillés](features/README_fr.md).
@@ -62,6 +63,10 @@ C'est très simple de transformer vos propriétés !
 
 
 ## ![Avis](assets/images/Section_Banner/fr/04_Avis.svg)
+
+> [!Info]
+> Pour générer un diagnostic, ouvrez **Paramètres de Typify → Gestion des données → Diagnostic**. Cliquez sur **Générer le diagnostic**, vérifiez l’aperçu, puis copiez le texte pour le partager si nécessaire. Le rapport contient les versions, le système d’exploitation, l’état des fonctionnalités et des décomptes. La génération est locale et le partage est manuel.
+
 > [!Warning]  
 > L'importation des paramètres **remplace tous les styles existants**. Les styles créés après la sauvegarde seront perdus.
 
@@ -158,7 +163,6 @@ C'est très simple de transformer vos propriétés !
 
 Voici quelques-unes des fonctionnalités et améliorations prévues pour les futures mises à jour :
 
-- **🪤 Diagnostic d'Erreurs** : Un panneau pour diagnostiquer les problèmes du plugin et générer un rapport pour faciliter le dépannage.
 - **🏳️‍🌈 Couleurs Multiples** : Nouveau panneau pour avoir et gérer plusieurs cartes de couleurs.
 - **🎲 Balises Numériques** : Expansion du style Typify au type nombre, permettant la création de styles personnalisés pour les balises de nombre. *(En évaluation)*
 - **🔮 Rembourrage de la Pilule** : Ajustez la taille et la longueur des pilules, ainsi que la taille de la police et de l'icône. *(Gelé)*
