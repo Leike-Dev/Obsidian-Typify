@@ -88,3 +88,16 @@ test('legacy backup import uses the same migration and empty new backups clear o
     assert.deepEqual(target.settings.colorPalettes, []);
     assert.equal(target.settings.activePaletteId, null);
 });
+
+test('invalid imports leave the current settings untouched', async () => {
+    const target = plugin();
+    target.settings.statusStyles = [style];
+    const before = structuredClone(target.settings);
+    assert.equal(await importSettings(target, 'Typify: 1.6.0'), false);
+    assert.equal(await importSettings(target, JSON.stringify({
+        statusStyles: [{ name: 'Invalid', baseColor: 'invalid' }],
+        enableFavicons: true
+    })), false);
+    assert.deepEqual(target.settings, before);
+    assert.equal(target.saves.length, 0);
+});

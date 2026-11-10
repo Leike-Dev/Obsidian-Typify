@@ -175,6 +175,7 @@ try {
             'tests/style-editor.test.mjs',
             'tests/palette-page.test.mjs',
             'tests/palette-settings.test.mjs',
+            'tests/diagnostic-report.test.mjs',
             'tests/favicons-view.test.mjs',
             'tests/import-roundtrip.test.mjs',
             'tests/save-settings.test.mjs',
