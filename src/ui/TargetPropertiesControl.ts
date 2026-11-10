@@ -4,12 +4,12 @@ import { t } from '../lang/helpers';
 import { addProperty, getAllPropertyNames, parseTargetProperties, removeProperty } from '../utils/property-helpers';
 import { PropertySuggest } from './property-suggest';
 
-const PREVIEW_LIMIT = 4;
+const PREVIEW_LIMIT = 3;
 
 export function renderTargetPropertyPreview(container: HTMLElement, plugin: TypifyPlugin): void {
     container.empty();
     const properties = parseTargetProperties(plugin.settings.targetProperty);
-    for (const property of properties.slice(0, PREVIEW_LIMIT)) {
+    for (const property of properties.slice(-PREVIEW_LIMIT)) {
         const chip = container.createSpan({ cls: 'setting-hotkey' });
         chip.createSpan({ text: property });
         const label = t('target_properties_remove').replace('{property}', property);

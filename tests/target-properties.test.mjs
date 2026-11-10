@@ -39,21 +39,57 @@ function pluginWith(value, save = async () => {}) {
     return { plugin, saves };
 }
 
-test('target preview shows four names and an overflow count; removal promotes the next property', () => {
+test('target preview shows the last three names; removal reveals the previous property', () => {
     const { plugin, saves } = pluginWith(' Status, tipo , link, teste, categoria, cssclasses ');
     const root = element();
     renderTargetPropertyPreview(root, plugin);
-    assert.equal(find(root, el => el.classes.has('typify-target-property-remove')).length, 4);
-    assert.equal(root.children.at(-1).text, '+2');
-    assert.equal(root.children.at(-1).tooltip, '2 more properties');
-    byLabel(root, 'Remove Status').component.callback({ stopPropagation() {} });
-    assert.equal(plugin.settings.targetProperty, 'tipo, link, teste, categoria, cssclasses');
+    assert.deepEqual(find(root, el => el.classes.has('typify-target-property-remove')).map(el => el.attrs['aria-label']), [
+        'Remove teste', 'Remove categoria', 'Remove cssclasses',
+    ]);
+    assert.equal(plugin.settings.targetProperty, ' Status, tipo , link, teste, categoria, cssclasses ');
+    assert.equal(root.children.at(-1).text, '+3');
+    assert.equal(root.children.at(-1).tooltip, '3 more properties');
+    byLabel(root, 'Remove teste').component.callback({ stopPropagation() {} });
+    assert.equal(plugin.settings.targetProperty, 'Status, tipo, link, categoria, cssclasses');
+    assert.ok(byLabel(root, 'Remove link'));
     assert.ok(byLabel(root, 'Remove categoria'));
+    assert.equal(root.children.at(-1).text, '+2');
+    byLabel(root, 'Remove link').component.callback({ stopPropagation() {} });
     assert.equal(root.children.at(-1).text, '+1');
     byLabel(root, 'Remove tipo').component.callback({ stopPropagation() {} });
     assert.equal(find(root, el => el.classes.has('typify-target-property-overflow')).length, 0);
-    assert.equal(find(root, el => el.classes.has('typify-target-property-remove')).length, 4);
+    assert.equal(find(root, el => el.classes.has('typify-target-property-remove')).length, 3);
+    assert.ok(byLabel(root, 'Remove Status'));
     assert.ok(saves.every(save => save.options.reprocessPills === true));
+});
+
+test('target previews handle zero to three properties and show a badge only above the limit', () => {
+    for (const [value, labels, badge] of [
+        ['', [], undefined],
+        [' , , ', [], undefined],
+        ['Status', ['Remove Status'], undefined],
+        ['Status, tipo', ['Remove Status', 'Remove tipo'], undefined],
+        ['Status, tipo, link', ['Remove Status', 'Remove tipo', 'Remove link'], undefined],
+        ['Status, tipo, link, teste', ['Remove tipo', 'Remove link', 'Remove teste'], '+1'],
+    ]) {
+        const { plugin } = pluginWith(value);
+        const root = element();
+        renderTargetPropertyPreview(root, plugin);
+        assert.deepEqual(find(root, el => el.classes.has('typify-target-property-remove')).map(el => el.attrs['aria-label']), labels);
+        assert.equal(find(root, el => el.classes.has('typify-target-property-overflow'))[0]?.text, badge);
+    }
+});
+
+test('adding a property brings the new name into the last-three preview', async () => {
+    const { plugin } = pluginWith('Status, tipo, link, teste');
+    await addProperty(plugin, 'categoria');
+    const root = element();
+    renderTargetPropertyPreview(root, plugin);
+    assert.deepEqual(find(root, el => el.classes.has('typify-target-property-remove')).map(el => el.attrs['aria-label']), [
+        'Remove link', 'Remove teste', 'Remove categoria',
+    ]);
+    assert.equal(root.children.at(-1).text, '+2');
+    assert.equal(plugin.settings.targetProperty, 'Status, tipo, link, teste, categoria');
 });
 
 test('quick controls render without a neighboring manager entry and open through the supplied callback', () => {
@@ -62,8 +98,8 @@ test('quick controls render without a neighboring manager entry and open through
     let opened = 0;
     const dispose = renderTargetPropertiesControl(setting, plugin, () => { opened++; });
     assert.ok(byLabel(setting.controlEl, 'Target property'));
-    assert.equal(find(setting.controlEl, el => el.classes.has('typify-target-property-remove')).length, 4);
-    assert.equal(find(setting.controlEl, el => el.classes.has('typify-target-property-overflow'))[0].text, '+1');
+    assert.equal(find(setting.controlEl, el => el.classes.has('typify-target-property-remove')).length, 3);
+    assert.equal(find(setting.controlEl, el => el.classes.has('typify-target-property-overflow'))[0].text, '+2');
     byLabel(setting.controlEl, 'Manage properties').component.callback();
     assert.equal(opened, 1);
     dispose();
