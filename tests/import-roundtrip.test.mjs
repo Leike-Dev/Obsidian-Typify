@@ -7,7 +7,7 @@ import { validateStatusStyles, HEX_COLOR_RE, VALID_SHAPES, VALID_COLOR_MODES } f
 // ============================================================================
 
 /**
- * Simulates a full StatusStyle object as it would be exported by ExportSettingsModal.
+ * Simulates a full StatusStyle object as it would be exported by the backup generator.
  */
 function createFullStyle(overrides = {}) {
     return {

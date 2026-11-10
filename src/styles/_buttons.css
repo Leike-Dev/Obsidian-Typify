@@ -11,8 +11,6 @@
 .typify-editor-modal button:not(.mod-cta):not(.mod-warning):not(.mod-destructive):not(.clickable-icon),
 .typify-palette-page button:not(.mod-cta):not(.mod-warning):not(.mod-destructive):not(.clickable-icon):not(.typify-fmt-card):not(.typify-swatch-seg),
 .typify-manager-modal button:not(.mod-cta):not(.mod-warning):not(.mod-destructive):not(.clickable-icon),
-.typify-import-modal button:not(.mod-cta):not(.mod-warning):not(.mod-destructive):not(.clickable-icon),
-.typify-export-modal button:not(.mod-cta):not(.mod-warning):not(.mod-destructive):not(.clickable-icon),
 .typify-favicon-modal button:not(.mod-cta):not(.mod-warning):not(.mod-destructive):not(.clickable-icon) {
     background-color: var(--interactive-normal);
     color: var(--text-normal);
@@ -22,8 +20,6 @@
 .typify-editor-modal button:not(.mod-cta):not(.mod-warning):not(.mod-destructive):not(.clickable-icon):hover,
 .typify-palette-page button:not(.mod-cta):not(.mod-warning):not(.mod-destructive):not(.clickable-icon):not(.typify-fmt-card):not(.typify-swatch-seg):hover,
 .typify-manager-modal button:not(.mod-cta):not(.mod-warning):not(.mod-destructive):not(.clickable-icon):hover,
-.typify-import-modal button:not(.mod-cta):not(.mod-warning):not(.mod-destructive):not(.clickable-icon):hover,
-.typify-export-modal button:not(.mod-cta):not(.mod-warning):not(.mod-destructive):not(.clickable-icon):hover,
 .typify-favicon-modal button:not(.mod-cta):not(.mod-warning):not(.mod-destructive):not(.clickable-icon):hover {
     background-color: var(--interactive-hover);
 }
@@ -33,8 +29,6 @@
 .typify-editor-modal button.mod-cta,
 .typify-palette-page button.mod-cta,
 .typify-manager-modal button.mod-cta,
-.typify-import-modal button.mod-cta,
-.typify-export-modal button.mod-cta,
 .typify-favicon-modal button.mod-cta {
     background-color: var(--interactive-accent);
     color: var(--text-on-accent);
@@ -45,8 +39,6 @@
 .typify-editor-modal button.mod-cta:hover,
 .typify-palette-page button.mod-cta:hover,
 .typify-manager-modal button.mod-cta:hover,
-.typify-import-modal button.mod-cta:hover,
-.typify-export-modal button.mod-cta:hover,
 .typify-favicon-modal button.mod-cta:hover {
     background-color: var(--interactive-accent-hover);
 }
@@ -56,8 +48,6 @@
 .typify-editor-modal button.mod-warning,
 .typify-palette-page button.mod-warning,
 .typify-manager-modal button.mod-warning,
-.typify-import-modal button.mod-warning,
-.typify-export-modal button.mod-warning,
 .typify-favicon-modal button.mod-warning {
     background-color: var(--background-modifier-error);
     color: var(--text-on-accent);
@@ -68,8 +58,6 @@
 .typify-editor-modal button.mod-warning:hover,
 .typify-palette-page button.mod-warning:hover,
 .typify-manager-modal button.mod-warning:hover,
-.typify-import-modal button.mod-warning:hover,
-.typify-export-modal button.mod-warning:hover,
 .typify-favicon-modal button.mod-warning:hover {
     background-color: var(--background-modifier-error-hover);
 }

@@ -1,8 +1,7 @@
 /* ==========================================================================
  * _data.css
  * 
- * Controla a interface dos modais encarregados de Importação e Exportação 
- * do JSON de configuração do plugin, mantendo legibilidade e formato amigável.
+ * Estilos da página de gerenciamento de dados e da seção de paletas.
  * ========================================================================== */
 
 /* Remove borders between setting items inside palette modal */
@@ -14,14 +13,47 @@
 }
 
 /* --------------------------------------------------------------------------
-   Export / Import Data
+   Data management page
    -------------------------------------------------------------------------- */
 
-.typify-data-text-container {
-    margin-bottom: var(--size-4-3);
+.typify-data-page {
+    min-width: 0;
+}
+
+.typify-data-panel[hidden] {
+    display: none;
+}
+
+.typify-data-panel .setting-item {
+    flex-wrap: wrap;
+    gap: var(--size-4-2);
+}
+
+.typify-data-panel .setting-item-info {
+    flex: 1 1 0%;
+    min-width: min(12em, 100%);
+}
+
+.typify-data-panel .setting-item-control {
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+}
+
+.typify-data-page .typify-data-panel .setting-item .setting-item-control > button:not(.clickable-icon) {
+    width: auto;
+}
+
+.typify-data-panel .typify-data-context {
+    --setting-items-padding-y: var(--size-4-3);
+    align-items: center;
+}
+
+.typify-data-context .setting-item-info {
+    min-width: min(10em, 100%);
 }
 
 .typify-data-textarea {
+    display: block;
     width: 100%;
     min-height: 200px;
     max-height: 400px;
@@ -47,4 +79,8 @@
 .typify-data-textarea[readonly] {
     cursor: default;
     opacity: 0.85;
+}
+
+.typify-data-diagnostic .typify-data-textarea {
+    min-height: 8em;
 }

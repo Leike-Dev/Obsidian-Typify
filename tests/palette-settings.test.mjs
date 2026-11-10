@@ -2,8 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { migratePaletteSettings, getActivePalette } from '../src/utils/palette-settings';
 import { DEFAULT_SETTINGS } from '../src/types';
-import { ImportSettingsModal } from '../src/ui/ImportSettingsModal';
-import { ExportSettingsModal } from '../src/ui/ExportSettingsModal';
+import { exportSettings, importSettings } from '../src/utils/settings-transfer';
 
 const legacyColors = ['#5347eb', '#dfeb47', '#986cef', '#cc91f3', '#47eb86', '#eb47ac', '#6cefc1', '#ef6c9a', '#91f3eb', '#1c17db', '#48d9e0', '#5aa932', '#30dc50', '#12ef92'];
 
@@ -47,26 +46,6 @@ test('palette validation repairs duplicate IDs and missing selection while retai
     assert.deepEqual(migratePaletteSettings(migrated, 'My palette'), migrated);
 });
 
-class Element {
-    children = [];
-    attrs = {};
-    classes = new Set();
-    createEl(tag, options = {}) {
-        const el = new Element();
-        el.tag = tag;
-        el.text = options.text;
-        el.addClass(...(options.cls ?? '').split(' ').filter(Boolean));
-        this.children.push(el);
-        return el;
-    }
-    createDiv(options) { return this.createEl('div', options); }
-    empty() { this.children = []; }
-    addClass(...names) { names.forEach(name => this.classes.add(name)); }
-    setText(text) { this.text = text; }
-    setAttribute(name, value) { this.attrs[name] = value; }
-    addEventListener() {}
-}
-
 function plugin() {
     const saves = [];
     return {
@@ -75,20 +54,6 @@ function plugin() {
         saves,
         async saveSettings(options) { saves.push({ options, data: structuredClone(this.settings) }); },
     };
-}
-
-function exported(plugin) {
-    const modal = new ExportSettingsModal({}, plugin);
-    modal.contentEl = new Element();
-    modal.onOpen();
-    const textarea = modal.contentEl.children.flatMap(el => el.children).find(el => el.tag === 'textarea');
-    return JSON.parse(textarea.value);
-}
-
-async function imported(plugin, data) {
-    const modal = new ImportSettingsModal({}, plugin);
-    modal.textAreaEl = { value: JSON.stringify(data) };
-    await modal.handleImport();
 }
 
 const style = { name: 'Saved style', baseColor: '#112233', icon: '', styleValue: 'Value' };
@@ -101,10 +66,11 @@ test('export and import round-trip all named palettes and the active selection',
         { id: 'two', name: 'Two', colors: ['#ABCDEF', '#445566'] },
     ];
     source.settings.activePaletteId = 'two';
-    const data = exported(source);
+    const backup = exportSettings(source);
+    const data = JSON.parse(backup);
     assert.equal(Object.hasOwn(data, 'customPalette'), false);
     const target = plugin();
-    await imported(target, data);
+    assert.equal(await importSettings(target, backup), true);
     assert.deepEqual(target.settings.colorPalettes, source.settings.colorPalettes);
     assert.equal(target.settings.activePaletteId, 'two');
     assert.deepEqual(target.settings.statusStyles, [style]);
@@ -115,10 +81,10 @@ test('legacy backup import uses the same migration and empty new backups clear o
     const target = plugin();
     target.settings.colorPalettes = [{ id: 'existing', name: 'Existing', colors: ['#ffffff'] }];
     target.settings.activePaletteId = 'existing';
-    await imported(target, { statusStyles: [style], customPalette: legacyColors });
+    await importSettings(target, JSON.stringify({ statusStyles: [style], customPalette: legacyColors }));
     assert.deepEqual(target.settings.colorPalettes[0].colors, legacyColors);
     assert.equal(target.settings.activePaletteId, 'paleta-1');
-    await imported(target, { statusStyles: [style], colorPalettes: [], customPalette: legacyColors });
+    await importSettings(target, JSON.stringify({ statusStyles: [style], colorPalettes: [], customPalette: legacyColors }));
     assert.deepEqual(target.settings.colorPalettes, []);
     assert.equal(target.settings.activePaletteId, null);
 });

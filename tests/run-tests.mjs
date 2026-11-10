@@ -19,6 +19,8 @@ const testMocks = {
                 export const getIcon = () => null;
                 export const getIconIds = () => ['activity', 'alarm-clock'];
                 export const getLanguage = () => 'en';
+                export const apiVersion = '1.15.0';
+                export const Platform = { isWin: true, isMacOS: false, isLinux: false, isIosApp: false, isAndroidApp: false, isDesktopApp: true, isMobileApp: false, isPhone: false, isTablet: false };
                 export const normalizePath = (path) => path.replaceAll('\\\\', '/');
                 export const requestUrl = async () => ({ status: 404, headers: {}, arrayBuffer: null });
                 export const setIcon = () => {};

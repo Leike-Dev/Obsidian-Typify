@@ -1,8 +1,7 @@
 import { PluginSettingTab, App, Setting, Notice, SettingDefinitionItem } from 'obsidian';
 import { StyleEditorPage } from './ui/StyleEditorPage';
 import { StyleManagerPage } from './ui/StyleManagerPage';
-import { ExportSettingsModal } from './ui/ExportSettingsModal';
-import { ImportSettingsModal } from './ui/ImportSettingsModal';
+import { DataManagementPage } from './ui/DataManagementPage';
 import { createPalettePage } from './ui/PalettePage';
 import { createPaletteGeneratorState } from './ui/PaletteSection';
 import { FaviconsPage } from './ui/FaviconsPage';
@@ -241,34 +240,10 @@ export class CustomStatusIconsSettingTab extends PluginSettingTab {
         // SECTION: DATA MANAGEMENT
         // ================================================================
         defs.push({
-            type: 'group' as const,
-            heading: t('section_data_management_title'),
-            items: [
-                // Export
-                {
-                    name: t('export_title'),
-                    desc: t('export_desc'),
-                    render: (setting: Setting) => {
-                        setting.addButton(button => button
-                            .setButtonText(t('export_button'))
-                            .onClick(() => {
-                                new ExportSettingsModal(this.app, this.plugin).open();
-                            }));
-                    }
-                },
-                // Import
-                {
-                    name: t('import_title'),
-                    desc: t('import_desc'),
-                    render: (setting: Setting) => {
-                        setting.addButton(button => button
-                            .setButtonText(t('import_button'))
-                            .onClick(() => {
-                                new ImportSettingsModal(this.app, this.plugin, () => { this.update(); }).open();
-                            }));
-                    }
-                }
-            ]
+            type: 'page',
+            name: t('section_data_management_title'),
+            desc: t('data_management_desc'),
+            page: () => new DataManagementPage(this.plugin, () => { this.update(); })
         });
 
         // The marked native entry supplies navigation for the manager's icon button.
