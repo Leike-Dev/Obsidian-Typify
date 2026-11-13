@@ -1,259 +1,201 @@
-// ============================================================================
-// STYLE MANAGER FILTERS — Sort and filter chips
-// ============================================================================
-
 import { setIcon } from 'obsidian';
-import { t } from '../../lang/helpers';
+import { t, type TranslationKey } from '../../lang/helpers';
 
 export type SortMode = 'recent' | 'az' | 'za';
 
-export interface FiltersState {
-    sortMode: SortMode;
-    activeFilters: Record<string, string>;
-}
+const FILTERS = {
+    shape: {
+        label: 'shape_title',
+        options: [
+            ['shape:pill', 'shape_pill'],
+            ['shape:rectangle', 'shape_rectangle'],
+            ['shape:flat', 'shape_flat'],
+        ],
+    },
+    icon: {
+        label: 'sort_icon',
+        options: [
+            ['icon:has', 'sort_hasicon'],
+            ['icon:no', 'sort_noicon'],
+            ['icon:lucide', 'sort_icon_lucide'],
+            ['icon:emoji', 'sort_icon_emoji'],
+            ['icon:custom', 'sort_icon_custom'],
+            ['icon:img', 'sort_icon_img'],
+        ],
+    },
+    colormode: {
+        label: 'sort_colormode',
+        options: [
+            ['colormode:solid', 'color_mode_solid'],
+            ['colormode:subtle', 'color_mode_subtle'],
+            ['colormode:simple', 'color_mode_simple'],
+        ],
+    },
+    hasurl: {
+        label: 'sort_link',
+        options: [
+            ['hasurl:yes', 'sort_hasurl'],
+            ['hasurl:no', 'sort_nourl'],
+        ],
+    },
+} satisfies Record<string, { label: TranslationKey; options: [string, TranslationKey][] }>;
 
-export interface FiltersCallbacks {
-    onChange: () => void;
-}
+type FilterCategory = keyof typeof FILTERS;
+type Section = 'order' | 'filters';
 
-/**
- * Renders the sort and filter chips for the style manager.
- * Manages expandable sub-options for filter categories.
- */
+/** Displays one set of list controls at a time and retains all selections. */
 export class StyleManagerFilters {
-    private containerEl: HTMLElement;
-    private callbacks: FiltersCallbacks;
-
     sortMode: SortMode = 'recent';
     activeFilters: Record<string, string> = {};
-    private expandedSortAlpha = false;
-    private expandedFilterCategory: string | null = null;
+
+    private section: Section | null = null;
+    private alphabeticalOpen = false;
+    private category: FilterCategory | null = null;
 
     constructor(
-        containerEl: HTMLElement,
-        callbacks: FiltersCallbacks
-    ) {
-        this.containerEl = containerEl;
-        this.callbacks = callbacks;
-    }
+        private containerEl: HTMLElement,
+        private callbacks: { onChange: () => void }
+    ) {}
 
-    render(): void {
+    render(focusKey?: string): void {
         this.containerEl.empty();
+        const orderLabel = t('manage_styles_sort_label');
+        const filtersLabel = t('manage_styles_filter_label');
+        const count = Object.keys(this.activeFilters).length;
 
-        // ── Sort chips ──────────────────────────────────────────────────
+        if (this.section !== 'filters') {
+            this.addChip(this.containerEl, 'order', orderLabel, () => {
+                this.toggleSection('order');
+            }, {
+                expanded: this.section === 'order',
+                active: this.section === 'order' || this.sortMode !== 'recent',
+            });
+        }
+        if (this.section === 'order') this.renderOrder();
 
-        this.containerEl.createSpan({
-            text: t('manage_styles_sort_label'),
-            cls: 'typify-sort-group-label'
-        });
+        if (this.section !== 'order') {
+            const label = count ? `${filtersLabel} (${count})` : filtersLabel;
+            this.addChip(this.containerEl, 'filters', label, () => {
+                this.toggleSection('filters');
+            }, {
+                expanded: this.section === 'filters',
+                active: this.section === 'filters' || count > 0,
+            });
+        }
+        if (this.section === 'filters') {
+            if (this.category) {
+                this.renderFilterOptions(this.category);
+            } else {
+                this.renderCategories();
+            }
+        }
 
-        const chipRecent = this.containerEl.createSpan({
-            text: t('sort_recent'),
-            cls: `typify-notice-tag typify-sort-chip${this.sortMode === 'recent' ? ' is-active' : ''}`,
-            attr: { role: 'button', tabindex: '0', 'aria-pressed': this.sortMode === 'recent' ? 'true' : 'false' }
-        });
-        chipRecent.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); chipRecent.click(); } });
-        chipRecent.addEventListener('click', () => {
-            this.sortMode = 'recent';
-            this.expandedSortAlpha = false;
-            this.render();
+        if (focusKey) {
+            this.containerEl.querySelector<HTMLButtonElement>(`[data-typify-control="${focusKey}"]`)?.focus();
+        }
+    }
+
+    private toggleSection(section: Section): void {
+        this.section = this.section === section ? null : section;
+        this.alphabeticalOpen = false;
+        this.category = null;
+        this.render(section);
+    }
+
+    private renderOrder(): void {
+        this.addSortOption('recent', t('sort_recent'));
+        const alphabetical = this.alphabeticalOpen || this.sortMode === 'recent' ? t('sort_alpha')
+            : this.sortMode === 'az' ? 'A → Z' : 'Z → A';
+        this.addChip(this.containerEl, 'alphabetical', alphabetical, () => {
+            this.alphabeticalOpen = !this.alphabeticalOpen;
+            this.render('alphabetical');
+        }, { expanded: this.alphabeticalOpen, active: this.sortMode !== 'recent' });
+
+        if (this.alphabeticalOpen) {
+            this.addSortOption('az', 'A → Z');
+            this.addSortOption('za', 'Z → A');
+        }
+    }
+
+    private addSortOption(mode: SortMode, label: string): void {
+        this.addChip(this.containerEl, mode, label, () => {
+            this.sortMode = mode;
+            this.alphabeticalOpen = false;
+            this.render(mode === 'recent' ? 'recent' : 'alphabetical');
             this.callbacks.onChange();
-        });
-
-        if (this.expandedSortAlpha) {
-            const backChip = this.containerEl.createSpan({
-                cls: 'typify-notice-tag typify-sort-chip typify-sort-toggle',
-                attr: { role: 'button', tabindex: '0' }
-            });
-            backChip.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); backChip.click(); } });
-            setIcon(backChip.createSpan(), 'chevron-left');
-            backChip.addEventListener('click', () => {
-                this.expandedSortAlpha = false;
-                this.render();
-            });
-
-            const azChip = this.containerEl.createSpan({
-                text: 'A → Z',
-                cls: `typify-notice-tag typify-sort-chip${this.sortMode === 'az' ? ' is-active' : ''}`,
-                attr: { role: 'button', tabindex: '0', 'aria-pressed': this.sortMode === 'az' ? 'true' : 'false' }
-            });
-            azChip.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); azChip.click(); } });
-            azChip.addEventListener('click', () => {
-                this.sortMode = 'az';
-                this.expandedSortAlpha = false;
-                this.render();
-                this.callbacks.onChange();
-            });
-
-            const zaChip = this.containerEl.createSpan({
-                text: 'Z → A',
-                cls: `typify-notice-tag typify-sort-chip${this.sortMode === 'za' ? ' is-active' : ''}`,
-                attr: { role: 'button', tabindex: '0', 'aria-pressed': this.sortMode === 'za' ? 'true' : 'false' }
-            });
-            zaChip.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); zaChip.click(); } });
-            zaChip.addEventListener('click', () => {
-                this.sortMode = 'za';
-                this.expandedSortAlpha = false;
-                this.render();
-                this.callbacks.onChange();
-            });
-        } else {
-            const isAlphaActive = this.sortMode === 'az' || this.sortMode === 'za';
-            const alphaChip = this.containerEl.createSpan({
-                cls: `typify-notice-tag typify-sort-chip${isAlphaActive ? ' is-active' : ''}`,
-                attr: { role: 'button', tabindex: '0', 'aria-pressed': isAlphaActive ? 'true' : 'false' }
-            });
-            alphaChip.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); alphaChip.click(); } });
-            alphaChip.createSpan({ text: isAlphaActive ? (this.sortMode === 'az' ? 'A → Z' : 'Z → A') : t('sort_alpha') });
-            setIcon(alphaChip.createSpan({ cls: 'typify-sort-chip-icon' }), 'corner-down-right');
-
-            alphaChip.addEventListener('click', () => {
-                this.expandedSortAlpha = true;
-                this.render();
-            });
-        }
-
-        // ── Separator ────────────────────────────────────────────────────
-
-        this.containerEl.createSpan({
-            text: '|',
-            cls: 'typify-sort-separator'
-        });
-
-        // ── Filter chips ────────────────────────────────────────────────
-
-        this.containerEl.createSpan({
-            text: t('manage_styles_filter_label'),
-            cls: 'typify-sort-group-label'
-        });
-
-        if (this.expandedFilterCategory) {
-            this.renderExpandedFilter();
-        } else {
-            this.renderCollapsedFilters();
-        }
+        }, { pressed: this.sortMode === mode });
     }
 
-    private renderExpandedFilter(): void {
-        const backChip = this.containerEl.createSpan({
-            cls: 'typify-notice-tag typify-sort-chip typify-sort-toggle',
-            attr: { role: 'button', tabindex: '0' }
-        });
-        backChip.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); backChip.click(); } });
-        setIcon(backChip.createSpan(), 'chevron-left');
-        backChip.addEventListener('click', () => {
-            this.expandedFilterCategory = null;
-            this.render();
-        });
+    private renderCategories(): void {
+        for (const category of Object.keys(FILTERS) as FilterCategory[]) {
+            const { label, options } = FILTERS[category];
+            const active = options.find(([id]) => id === this.activeFilters[category]);
+            const pair = this.containerEl.createDiv({ cls: 'typify-manager-filter-option' });
+            const chipLabel = t(active?.[1] ?? label);
+            this.addChip(pair, category, chipLabel, () => {
+                this.category = category;
+                this.render(category);
+            }, { expanded: false, active: !!active });
 
-        let subOptions: { id: string, label: string }[] = [];
-        if (this.expandedFilterCategory === 'shape') {
-            subOptions = [
-                { id: 'shape:pill', label: t('shape_pill') },
-                { id: 'shape:rectangle', label: t('shape_rectangle') },
-                { id: 'shape:flat', label: t('shape_flat') }
-            ];
-        } else if (this.expandedFilterCategory === 'colormode') {
-            subOptions = [
-                { id: 'colormode:solid', label: t('color_mode_solid') },
-                { id: 'colormode:subtle', label: t('color_mode_subtle') },
-                { id: 'colormode:simple', label: t('color_mode_simple') }
-            ];
-        } else if (this.expandedFilterCategory === 'icon') {
-            subOptions = [
-                { id: 'icon:has', label: t('sort_hasicon') },
-                { id: 'icon:no', label: t('sort_noicon') },
-                { id: 'icon:lucide', label: t('sort_icon_lucide') },
-                { id: 'icon:emoji', label: t('sort_icon_emoji') },
-                { id: 'icon:custom', label: t('sort_icon_custom') },
-                { id: 'icon:img', label: t('sort_icon_img') }
-            ];
-        } else if (this.expandedFilterCategory === 'hasurl') {
-            subOptions = [
-                { id: 'hasurl:yes', label: t('sort_hasurl') },
-                { id: 'hasurl:no', label: t('sort_nourl') }
-            ];
-        }
-
-        for (const opt of subOptions) {
-            const isActive = this.expandedFilterCategory && this.activeFilters[this.expandedFilterCategory] === opt.id;
-            const chip = this.containerEl.createSpan({
-                text: opt.label,
-                cls: `typify-notice-tag typify-sort-chip${isActive ? ' is-active' : ''}`,
-                attr: { role: 'button', tabindex: '0', 'aria-pressed': isActive ? 'true' : 'false' }
-            });
-            chip.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); chip.click(); } });
-            chip.addEventListener('click', () => {
-                if (this.expandedFilterCategory) {
-                    if (isActive) {
-                        delete this.activeFilters[this.expandedFilterCategory];
-                    } else {
-                        this.activeFilters[this.expandedFilterCategory] = opt.id;
-                    }
-                }
-                this.expandedFilterCategory = null;
-                this.render();
-                this.callbacks.onChange();
-            });
-        }
-    }
-
-    private renderCollapsedFilters(): void {
-        const filterCategories = [
-            { id: 'shape', label: t('shape_title') },
-            { id: 'icon', label: t('sort_icon') },
-            { id: 'colormode', label: t('sort_colormode') },
-            { id: 'hasurl', label: t('sort_link') }
-        ];
-
-        for (const cat of filterCategories) {
-            const activeOptId = this.activeFilters[cat.id];
-            const isActiveCat = !!activeOptId;
-            const chip = this.containerEl.createSpan({
-                cls: `typify-notice-tag typify-sort-chip${isActiveCat ? ' is-active' : ''}`,
-                attr: { role: 'button', tabindex: '0', 'aria-pressed': isActiveCat ? 'true' : 'false' }
-            });
-            chip.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); chip.click(); } });
-            chip.createSpan({ text: isActiveCat ? StyleManagerFilters.getActiveFilterLabel(activeOptId) : cat.label });
-            setIcon(chip.createSpan({ cls: 'typify-sort-chip-icon' }), 'corner-down-right');
-
-            chip.addEventListener('click', () => {
-                this.expandedFilterCategory = cat.id;
-                this.render();
-            });
-
-            if (isActiveCat) {
-                const clearBtn = this.containerEl.createSpan({
-                    cls: 'typify-notice-tag typify-sort-chip typify-sort-clear',
-                    attr: { role: 'button', tabindex: '0', 'aria-label': t('cancel_button') }
-                });
-                clearBtn.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); clearBtn.click(); } });
-                setIcon(clearBtn.createSpan(), 'x');
-                clearBtn.addEventListener('click', () => {
-                    delete this.activeFilters[cat.id];
-                    this.render();
+            if (active) {
+                const clearLabel = t('manage_styles_clear_filter').replace('{filter}', chipLabel);
+                this.addChip(pair, `clear-${category}`, '', () => {
+                    delete this.activeFilters[category];
+                    this.render(category);
                     this.callbacks.onChange();
-                });
+                }, { icon: 'x', ariaLabel: clearLabel });
             }
         }
     }
 
-    static getActiveFilterLabel(id: string): string {
-        if (!id) return '';
-        if (id === 'shape:pill') return t('shape_pill');
-        if (id === 'shape:rectangle') return t('shape_rectangle');
-        if (id === 'shape:flat') return t('shape_flat');
-        if (id === 'colormode:solid') return t('color_mode_solid');
-        if (id === 'colormode:subtle') return t('color_mode_subtle');
-        if (id === 'colormode:simple') return t('color_mode_simple');
-        if (id === 'icon:has') return t('sort_hasicon');
-        if (id === 'icon:no') return t('sort_noicon');
-        if (id === 'icon:lucide') return t('sort_icon_lucide');
-        if (id === 'icon:emoji') return t('sort_icon_emoji');
-        if (id === 'icon:custom') return t('sort_icon_custom');
-        if (id === 'icon:img') return t('sort_icon_img');
-        if (id === 'hasurl:yes') return t('sort_hasurl');
-        if (id === 'hasurl:no') return t('sort_nourl');
-        return '';
+    private renderFilterOptions(category: FilterCategory): void {
+        const { label, options } = FILTERS[category];
+        this.addChip(this.containerEl, category, t(label), () => {
+            this.category = null;
+            this.render(category);
+        }, { expanded: true });
+
+        for (const [id, optionLabel] of options) {
+            const selected = this.activeFilters[category] === id;
+            this.addChip(this.containerEl, id, t(optionLabel), () => {
+                if (selected) {
+                    delete this.activeFilters[category];
+                } else {
+                    this.activeFilters[category] = id;
+                }
+                this.category = null;
+                this.render(category);
+                this.callbacks.onChange();
+            }, { pressed: selected });
+        }
+    }
+
+    private addChip(
+        parent: HTMLElement,
+        key: string,
+        label: string,
+        onClick: () => void,
+        state: { active?: boolean; expanded?: boolean; pressed?: boolean; icon?: string; ariaLabel?: string }
+    ): void {
+        const chip = parent.createEl('button', {
+            cls: 'typify-sort-chip',
+            attr: { type: 'button', 'data-typify-control': key },
+        });
+        const icon = state.icon ?? (state.expanded === undefined ? undefined
+            : state.expanded ? 'chevron-left' : 'corner-down-right');
+        if (!state.expanded && label) chip.appendText(label);
+        this.addIcon(chip, icon);
+        if (state.expanded !== undefined) chip.setAttribute('aria-expanded', String(state.expanded));
+        if (state.pressed !== undefined) chip.setAttribute('aria-pressed', String(state.pressed));
+        const ariaLabel = state.expanded
+            ? t('manage_styles_back').replace('{section}', label)
+            : state.ariaLabel;
+        if (ariaLabel) chip.setAttribute('aria-label', ariaLabel);
+        chip.toggleClass('is-active', !!(state.active || state.pressed));
+        chip.addEventListener('click', onClick);
+    }
+
+    private addIcon(chip: HTMLElement, icon?: string): void {
+        if (icon) setIcon(chip.createSpan({ attr: { 'aria-hidden': 'true' } }), icon);
     }
 }

@@ -165,6 +165,8 @@ export const ptBR = {
     'sort_nourl': 'Sem link',
     'manage_styles_sort_label': 'Ordem',
     'manage_styles_filter_label': 'Filtros',
+    'manage_styles_clear_filter': 'Remover filtro {filter}',
+    'manage_styles_back': 'Voltar ({section})',
     'delete_style_confirm': 'Excluir "{name}"?',
     'style_deleted': 'Estilo "{name}" excluído.',
     'confirm_button': 'Confirmar',

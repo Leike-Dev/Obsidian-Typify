@@ -2,7 +2,7 @@
 // STYLE MANAGER VIEW — Shared manager UI for modal and settings sub-page
 // ============================================================================
 
-import { App, Notice } from 'obsidian';
+import { App, Notice, SettingGroup } from 'obsidian';
 import type TypifyPlugin from '../../main';
 import type { StatusStyle } from '../../types';
 import { t } from '../../lang/helpers';
@@ -45,24 +45,22 @@ export class StyleManagerView {
     display(): void {
         this.containerEl.empty();
 
-        this.toolbar = new StyleManagerToolbar(
-            this.containerEl,
-            this.plugin,
-            this.initialScope,
-            { onChange: () => { this.refreshList(); } }
-        );
+        const group = new SettingGroup(this.containerEl).addClass('mod-list', 'typify-style-list');
+        group.addSearch(search => {
+            this.toolbar = new StyleManagerToolbar(search, this.plugin, this.initialScope, {
+                onChange: () => { this.refreshList(); },
+            });
+        });
 
-        const chipsContainerEl = this.containerEl.createDiv({ cls: 'typify-sort-chips' });
+        const controlsEl = this.toolbar.headerEl.createDiv({ cls: 'typify-manager-list-controls' });
+        const chipsContainerEl = controlsEl.createDiv({ cls: 'typify-sort-chips typify-manager-filter-chips' });
         this.filters = new StyleManagerFilters(
             chipsContainerEl,
             { onChange: () => { this.refreshList(); } }
         );
-
-        const countEl = this.containerEl.createDiv({ cls: 'typify-manager-count' });
-        const listContainerEl = this.containerEl.createDiv({ cls: 'typify-manager-list' });
-
+        const countEl = controlsEl.createDiv({ cls: 'typify-manager-count', attr: { role: 'status' } });
         this.list = new StyleManagerList(
-            listContainerEl,
+            group.listEl,
             countEl,
             this.plugin,
             {

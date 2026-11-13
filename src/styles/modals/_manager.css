@@ -13,18 +13,20 @@
    Search + Scope Filter
    -------------------------------------------------------------------------- */
 
-.typify-manager-search-container {
-    display: flex;
-    align-items: center;
-    gap: var(--size-4-2);
-    margin-bottom: var(--size-4-3);
+.typify-style-list .setting-group-search {
+    padding-inline: var(--setting-items-padding-x);
 }
 
-.typify-manager-search-container .search-input-container {
-    flex: 1;
-    min-width: 0;
+.typify-style-list .setting-group-search > .search-input-container {
+    flex: 1 1 9rem;
+    margin-inline: 0;
 }
 
+.typify-style-list .typify-manager-scope-select {
+    max-width: min(100%, 12rem);
+}
+
+/* Search field used by the favicon manager. */
 .typify-manager-search {
     width: 100%;
     padding: var(--size-4-2) var(--size-4-3);
@@ -42,45 +44,72 @@
     box-shadow: 0 0 0 2px rgba(var(--interactive-accent-rgb), 0.2);
 }
 
-/* Scope dropdown */
-.typify-manager-scope-select {
-    flex-shrink: 0;
-    max-width: 40%;
-    font-size: var(--font-ui-small);
-}
-
 /* Count label */
 .typify-manager-count {
-    font-size: var(--font-ui-smaller);
-    color: var(--text-muted);
-    margin-bottom: var(--size-4-2);
-}
-
-/* --------------------------------------------------------------------------
-   Group Headers
-   -------------------------------------------------------------------------- */
-
-.typify-manager-group-header {
     display: flex;
     align-items: center;
-    gap: var(--size-4-2);
+    min-height: var(--typify-manager-chip-height);
     font-size: var(--font-ui-smaller);
-    font-weight: 600;
     color: var(--text-muted);
-    margin-top: var(--size-4-2);
-    margin-bottom: var(--size-4-1);
-    text-transform: capitalize;
     white-space: nowrap;
 }
 
-.typify-manager-group-header:first-child {
-    margin-top: 0;
+.typify-manager-list-controls {
+    --typify-manager-chip-height: max(var(--size-4-6), calc(var(--font-ui-smaller) * var(--line-height-tight) + 2 * (var(--size-4-1) + var(--border-width))));
+    flex: 0 0 100%;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: var(--size-4-2);
 }
 
-.typify-manager-group-header::after {
-    content: '';
-    flex: 1;
-    border-bottom: 1px solid var(--background-modifier-border);
+.typify-sort-chips.typify-manager-filter-chips {
+    min-width: 0;
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+
+.typify-manager-filter-chips button.typify-sort-chip {
+    box-shadow: none;
+    height: auto;
+    min-height: var(--typify-manager-chip-height);
+    min-width: var(--size-4-6);
+    justify-content: center;
+    padding: var(--size-4-1) var(--size-4-2);
+    border: var(--border-width) solid var(--background-modifier-border);
+    border-radius: var(--pill-radius);
+    color: var(--text-muted);
+    font-size: var(--font-ui-smaller);
+    line-height: var(--line-height-tight);
+    opacity: 1;
+    transition: none;
+}
+
+.typify-manager-filter-chips button.typify-sort-chip:not(.is-active) {
+    background-color: transparent;
+}
+
+.typify-manager-filter-chips button.typify-sort-chip:not(.is-active):hover {
+    border-color: var(--background-modifier-border-hover);
+    color: var(--text-normal);
+}
+
+.typify-manager-filter-chips button.typify-sort-chip.is-active {
+    color: var(--text-on-accent);
+    background-color: var(--interactive-accent);
+    border-color: var(--interactive-accent);
+}
+
+.typify-manager-filter-chips button.typify-sort-chip:focus-visible {
+    outline: var(--size-2-1) solid var(--background-modifier-border-focus);
+    outline-offset: calc(-1 * var(--size-2-1));
+}
+
+.typify-manager-filter-option {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--size-2-3);
 }
 
 /* --------------------------------------------------------------------------
@@ -94,26 +123,6 @@
     gap: 6px;
     margin-bottom: var(--size-4-3);
     padding-bottom: 4px;
-}
-
-.typify-sort-group-label {
-    font-size: var(--font-ui-smaller);
-    text-transform: uppercase;
-    color: var(--text-muted);
-    font-weight: 500;
-    letter-spacing: 0.05em;
-    padding-right: 2px;
-    white-space: nowrap;
-}
-
-.typify-sort-separator {
-    color: var(--background-modifier-border);
-    margin: 0 4px;
-    font-weight: 300;
-}
-
-.typify-sort-chips>span {
-    flex-shrink: 0;
 }
 
 /* --------------------------------------------------------------------------
@@ -168,20 +177,6 @@
     min-width: 0;
 }
 
-/* Color bar on the left edge */
-.typify-manager-color-dot {
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 6px;
-    border: none;
-}
-
-.theme-dark .typify-manager-color-dot {
-    border: none;
-}
-
 /* Text block */
 .typify-manager-item-text {
     flex: 1;
@@ -192,14 +187,6 @@
     font-weight: 600;
     font-size: var(--font-ui-small);
     color: var(--text-normal);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.typify-manager-item-value {
-    font-size: var(--font-ui-smaller);
-    color: var(--text-muted);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -233,16 +220,6 @@
 .typify-manager-icon-preview svg {
     width: 14px;
     height: 14px;
-}
-
-/* Preview pill */
-.typify-manager-preview-pill {
-    padding: 2px 8px;
-    border-radius: 10px;
-    font-size: 11px;
-    font-weight: 500;
-    white-space: nowrap;
-    flex-shrink: 0;
 }
 
 /* --------------------------------------------------------------------------
@@ -297,14 +274,6 @@
     flex-shrink: 0;
 }
 
-/* Empty state */
-.typify-manager-empty {
-    text-align: center;
-    color: var(--text-muted);
-    font-size: var(--font-ui-small);
-    padding: var(--size-4-8) var(--size-4-4);
-}
-
 .typify-sort-chip {
     cursor: pointer;
     user-select: none;
@@ -336,15 +305,6 @@
     color: var(--interactive-accent);
 }
 
-.typify-sort-toggle {
-    opacity: 0.5;
-    border-style: dashed;
-    font-weight: 500;
-}
-
-.typify-sort-toggle:hover {
-    opacity: 0.8;
-}
 
 
 /* --------------------------------------------------------------------------
@@ -420,15 +380,41 @@
    Settings sub-page
    -------------------------------------------------------------------------- */
 
-/* The settings page already owns scrolling. Let the style list participate in
-   that scroll instead of creating a nested 400px scroll area. */
 .typify-manager-page {
     min-width: 0;
 }
 
-.typify-manager-page .typify-manager-list {
-    height: auto;
-    overflow: visible;
-    -webkit-mask-image: none;
-    mask-image: none;
+/* The settings page already provides its own scroll area. */
+.typify-manager-modal .typify-style-list .setting-items {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.typify-style-list .setting-item {
+    position: relative;
+}
+
+.typify-style-list .setting-item-info {
+    min-width: 0;
+}
+
+.typify-style-list .setting-item-description {
+    padding-top: 0;
+}
+
+.typify-style-list .setting-item-name,
+.typify-style-list .setting-item-description > div {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.typify-manager-color-bar {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: 6px;
+    border-start-start-radius: inherit;
+    border-end-start-radius: inherit;
+    pointer-events: none;
 }

@@ -162,6 +162,8 @@ export const zhCN = {
     'sort_nourl': '无链接',
     'manage_styles_sort_label': '排序',
     'manage_styles_filter_label': '筛选',
+    'manage_styles_clear_filter': '移除筛选条件 {filter}',
+    'manage_styles_back': '返回（{section}）',
     'delete_style_confirm': '确定删除「{name}」？',
     'style_deleted': '样式「{name}」已删除。',
     'confirm_button': '确认',

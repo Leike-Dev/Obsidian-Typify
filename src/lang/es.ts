@@ -162,6 +162,8 @@ export const es = {
     'sort_nourl': 'Sin enlace',
     'manage_styles_sort_label': 'Orden',
     'manage_styles_filter_label': 'Filtros',
+    'manage_styles_clear_filter': 'Quitar el filtro {filter}',
+    'manage_styles_back': 'Volver ({section})',
     'delete_style_confirm': '¿Eliminar "{name}"?',
     'style_deleted': 'Estilo "{name}" eliminado.',
     'confirm_button': 'Confirmar',

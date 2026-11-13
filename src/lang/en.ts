@@ -165,6 +165,8 @@ export const en = {
     'sort_nourl': 'No link',
     'manage_styles_sort_label': 'Sort',
     'manage_styles_filter_label': 'Filters',
+    'manage_styles_clear_filter': 'Remove filter {filter}',
+    'manage_styles_back': 'Back ({section})',
     'delete_style_confirm': 'Delete "{name}"?',
     'style_deleted': 'Style "{name}" deleted.',
     'confirm_button': 'Confirm',

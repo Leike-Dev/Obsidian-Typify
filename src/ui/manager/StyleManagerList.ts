@@ -2,7 +2,7 @@
 // STYLE MANAGER LIST — Renders the filtered/sorted list of styles
 // ============================================================================
 
-import { ExtraButtonComponent, setIcon } from 'obsidian';
+import { ExtraButtonComponent, Setting, setIcon } from 'obsidian';
 import type TypifyPlugin from '../../main';
 import { StatusStyle } from '../../types';
 import { t } from '../../lang/helpers';
@@ -106,12 +106,11 @@ export class StyleManagerList {
         );
 
         if (filtered.length === 0) {
-            this.listContainerEl.createDiv({
-                text: styles.length === 0
+            new Setting(this.listContainerEl)
+                .setClass('mod-empty-state')
+                .setName(styles.length === 0
                     ? t('manage_styles_empty')
-                    : t('manage_styles_no_results'),
-                cls: 'typify-manager-empty'
-            });
+                    : t('manage_styles_no_results'));
             return;
         }
 
@@ -121,27 +120,21 @@ export class StyleManagerList {
     }
 
     private renderItem(style: StatusStyle, selectedScope: string): void {
-        const item = this.listContainerEl.createDiv({ cls: 'typify-manager-item' });
-
-        const infoSection = item.createDiv({ cls: 'typify-manager-item-info' });
-
-        const dot = infoSection.createSpan({ cls: 'typify-manager-color-dot' });
-        dot.setCssStyles({ backgroundColor: style.baseColor });
-
-        const textBlock = infoSection.createDiv({ cls: 'typify-manager-item-text' });
-
-        const nameRow = textBlock.createDiv({ cls: 'typify-manager-item-name' });
-        nameRow.setText(style.name);
+        const row = new Setting(this.listContainerEl).setName(style.name);
+        const colorBar = row.settingEl.createSpan({
+            cls: 'typify-manager-color-bar',
+            attr: { 'aria-hidden': 'true' },
+        });
+        colorBar.setCssStyles({ backgroundColor: style.baseColor });
 
         const styleValue = getStyleValue(style);
         if (style.catchAll !== true && styleValue !== style.name && styleValue !== style.matchValue) {
-            textBlock.createDiv({
-                cls: 'typify-manager-item-value',
+            row.descEl.createDiv({
                 text: `${t('style_value_title')}: ${styleValue}`
             });
         }
 
-        const metaRow = textBlock.createDiv({ cls: 'typify-manager-meta' });
+        const metaRow = row.descEl.createDiv();
 
         if (style.icon) {
             const iconMeta = metaRow.createSpan({ cls: 'typify-manager-icon-meta' });
@@ -211,7 +204,7 @@ export class StyleManagerList {
             metaRow.createSpan({ text: ` (${groupLabel})` });
         }
 
-        const actionsSection = item.createDiv({ cls: 'typify-manager-actions' });
+        const actionsSection = row.controlEl;
         const realIndex = this.plugin.settings.statusStyles.indexOf(style);
 
         new ExtraButtonComponent(actionsSection)
@@ -232,7 +225,7 @@ export class StyleManagerList {
             .setIcon('trash-2')
             .setTooltip(t('delete_button'))
             .onClick(() => {
-                this.callbacks.onDelete(item, realIndex);
+                this.callbacks.onDelete(row.settingEl, realIndex);
             });
     }
 }

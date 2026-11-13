@@ -2,7 +2,7 @@
 // STYLE MANAGER TOOLBAR — Search input and scope dropdown
 // ============================================================================
 
-import { DropdownComponent, SearchComponent } from 'obsidian';
+import { DropdownComponent, type SearchComponent } from 'obsidian';
 import type TypifyPlugin from '../../main';
 import { t } from '../../lang/helpers';
 
@@ -15,15 +15,15 @@ export interface ToolbarCallbacks {
  * Provides public accessors for the current search filter and selected scope.
  */
 export class StyleManagerToolbar {
-    private searchComponent: SearchComponent;
     private scopeDropdown: DropdownComponent;
     private plugin: TypifyPlugin;
     private callbacks: ToolbarCallbacks;
 
+    readonly headerEl: HTMLElement;
     selectedScope: string;
 
     constructor(
-        containerEl: HTMLElement,
+        private searchComponent: SearchComponent,
         plugin: TypifyPlugin,
         initialScope: string,
         callbacks: ToolbarCallbacks
@@ -32,23 +32,22 @@ export class StyleManagerToolbar {
         this.selectedScope = initialScope;
         this.callbacks = callbacks;
 
-        const searchContainer = containerEl.createDiv({ cls: 'typify-manager-search-container' });
-
-        // Search input
-        this.searchComponent = new SearchComponent(searchContainer)
-            .setPlaceholder(t('manage_styles_search'))
+        const searchLabel = t('manage_styles_search');
+        this.searchComponent.setPlaceholder(searchLabel)
             .onChange(() => {
                 this.callbacks.onChange();
             });
-        this.searchComponent.inputEl.addClass('typify-manager-search');
+        this.searchComponent.inputEl.setAttribute('aria-label', searchLabel);
 
-        // Scope dropdown
-        this.scopeDropdown = new DropdownComponent(searchContainer)
+        // Place the selector next to the native search field in the group header.
+        this.headerEl = this.searchComponent.inputEl.closest<HTMLElement>('.setting-group-search')!;
+        this.scopeDropdown = new DropdownComponent(this.headerEl)
             .onChange(value => {
                 this.selectedScope = value;
                 this.callbacks.onChange();
             });
         this.scopeDropdown.selectEl.addClass('typify-manager-scope-select');
+        this.scopeDropdown.selectEl.setAttribute('aria-label', t('applies_to_title'));
 
         this.populateScopeOptions();
     }
