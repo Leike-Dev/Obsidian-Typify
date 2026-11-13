@@ -242,36 +242,40 @@
 }
 
 /* Inline delete confirmation */
+.typify-style-list .setting-item.typify-manager-confirming > :is(.setting-item-info, .setting-item-control) {
+    display: none;
+}
+
 .typify-manager-confirm {
-    position: absolute;
-    inset: 0;
+    flex: 1;
+    min-width: 0;
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     justify-content: space-between;
     gap: var(--size-4-2);
-    background: color-mix(in srgb, var(--background-modifier-error) 8%, var(--background-primary));
-    border: 1px solid color-mix(in srgb, var(--text-error) 22%, var(--background-modifier-border));
-    border-radius: var(--radius-s);
-    z-index: 1;
-    padding: var(--size-4-1) var(--size-4-2) var(--size-4-1) var(--size-4-3);
 }
 
 .typify-manager-confirm-text {
-    flex: 1;
+    flex: 1 1 12em;
     min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
     font-size: var(--font-ui-small);
     font-weight: 500;
-    color: var(--text-normal);
 }
 
 .typify-manager-confirm-btns {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
-    flex-shrink: 0;
+    justify-content: flex-end;
+    gap: var(--size-2-3);
+    margin-inline-start: auto;
+    max-width: 100%;
+}
+
+.theme-dark .typify-style-list .typify-manager-confirm button.mod-destructive.mod-cta {
+    color: var(--background-primary);
 }
 
 .typify-sort-chip {

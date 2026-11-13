@@ -13,7 +13,7 @@ import { getStyleValue } from '../../utils/style-value';
 export interface ListCallbacks {
     onEdit: (style: StatusStyle, realIndex: number) => void;
     onDuplicate: (style: StatusStyle) => void;
-    onDelete: (itemEl: HTMLElement, realIndex: number) => void;
+    onDelete: (itemEl: HTMLElement, style: StatusStyle, trigger: HTMLElement) => void;
 }
 
 /**
@@ -24,6 +24,8 @@ export class StyleManagerList {
     private countEl: HTMLElement;
     private plugin: TypifyPlugin;
     private callbacks: ListCallbacks;
+    private editAndDeleteButtons: ExtraButtonComponent[] = [];
+    private deletionPending = false;
 
     constructor(
         listContainerEl: HTMLElement,
@@ -37,6 +39,11 @@ export class StyleManagerList {
         this.callbacks = callbacks;
     }
 
+    setDeletionPending(pending: boolean): void {
+        this.deletionPending = pending;
+        for (const button of this.editAndDeleteButtons) button.setDisabled(pending);
+    }
+
     /**
      * Renders the list of styles filtered by search, scope, and active filters,
      * then sorted by the current sort mode.
@@ -48,6 +55,7 @@ export class StyleManagerList {
         activeFilters: Record<string, string>
     ): void {
         this.listContainerEl.empty();
+        this.editAndDeleteButtons = [];
 
         const lowerFilter = filter.toLowerCase();
         const styles = this.plugin.settings.statusStyles;
@@ -214,18 +222,23 @@ export class StyleManagerList {
                 this.callbacks.onDuplicate(style);
             });
 
-        new ExtraButtonComponent(actionsSection)
+        const editButton = new ExtraButtonComponent(actionsSection)
             .setIcon('pencil')
             .setTooltip(t('edit_style_title'))
+            .setDisabled(this.deletionPending)
             .onClick(() => {
+                if (this.deletionPending) return;
                 this.callbacks.onEdit(style, realIndex);
             });
 
-        new ExtraButtonComponent(actionsSection)
+        const deleteButton = new ExtraButtonComponent(actionsSection)
             .setIcon('trash-2')
             .setTooltip(t('delete_button'))
+            .setDisabled(this.deletionPending)
             .onClick(() => {
-                this.callbacks.onDelete(row.settingEl, realIndex);
+                if (this.deletionPending) return;
+                this.callbacks.onDelete(row.settingEl, style, deleteButton.extraSettingsEl);
             });
+        this.editAndDeleteButtons.push(editButton, deleteButton);
     }
 }

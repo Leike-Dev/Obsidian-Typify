@@ -200,6 +200,7 @@ try {
             'tests/favicons-view.test.mjs',
             'tests/import-roundtrip.test.mjs',
             'tests/import-persistence.test.mjs',
+            'tests/style-delete-persistence.test.mjs',
             'tests/save-settings.test.mjs',
             'tests/i18n-keys.test.mjs',
             'tests/emojis.test.mjs',

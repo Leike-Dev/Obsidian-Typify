@@ -166,6 +166,7 @@ export const es = {
     'manage_styles_back': 'Volver ({section})',
     'delete_style_confirm': '¿Eliminar "{name}"?',
     'style_deleted': 'Estilo "{name}" eliminado.',
+    'style_delete_error': 'No se pudo guardar la eliminación.',
     'confirm_button': 'Confirmar',
     'scope_all': 'General',
     'scope_show_all': 'Mostrar todos',

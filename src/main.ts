@@ -1,5 +1,5 @@
 import { addIcon, Plugin, Notice, removeIcon } from 'obsidian';
-import { CustomStatusIconsSettings, DEFAULT_SETTINGS } from './types';
+import { CustomStatusIconsSettings, DEFAULT_SETTINGS, type StatusStyle } from './types';
 import { CustomStatusIconsSettingTab } from './settings';
 import { CustomIconsManager } from './managers/custom-icons';
 import { CustomImagesManager } from './managers/custom-images';
@@ -36,6 +36,7 @@ export default class TypifyPlugin extends Plugin {
     domManager!: DOMManager;
     private cachedTargetProps: string[] | null = null;
     private settingsSaveQueue: Promise<void> = Promise.resolve();
+    private deletingStyle = false;
 
     async onload() {
         await this.loadSettings();
@@ -185,7 +186,7 @@ export default class TypifyPlugin extends Plugin {
 
         // Keep the interface responsive: visual effects are synchronous and disk
         // writes are serialized afterwards so rapid changes cannot finish out of order.
-        const saveOperation = this.settingsSaveQueue.then(async () => {
+        await this.enqueueSettingsSave(async () => {
             if (!changes) {
                 await this.saveData(this.settings);
                 return;
@@ -193,19 +194,55 @@ export default class TypifyPlugin extends Plugin {
 
             // Obsidian can resolve saveData even when the underlying write fails.
             // Keep imported settings inactive until the saved JSON is confirmed.
-            const serialized = JSON.stringify({ ...this.settings, ...changes });
-            await this.saveData(JSON.parse(serialized));
-            const saved: unknown = await this.loadData();
-            if (JSON.stringify(saved) !== serialized) {
-                throw new Error('Imported settings could not be verified on disk.');
-            }
+            await this.writeVerifiedSettings({ ...this.settings, ...changes });
             Object.assign(this.settings, changes);
             this.applySettings(options);
         });
+    }
+
+    async deleteStyle(style: StatusStyle): Promise<boolean> {
+        if (this.deletingStyle) return false;
+        this.deletingStyle = true;
+        let deleted = false;
+        try {
+            await this.enqueueSettingsSave(async () => {
+                const styles = this.settings.statusStyles;
+                const index = styles.indexOf(style);
+                if (index === -1) return;
+
+                const remaining = [...styles];
+                remaining.splice(index, 1);
+                await this.writeVerifiedSettings({ ...this.settings, statusStyles: remaining });
+
+                // Keep edits to other styles made while the write was pending.
+                const activeStyles = this.settings.statusStyles;
+                const activeIndex = activeStyles.indexOf(style);
+                if (activeIndex === -1) return;
+                activeStyles.splice(activeIndex, 1);
+                this.applySettings({ rebuildStyles: true });
+                deleted = true;
+            });
+            return deleted;
+        } finally {
+            this.deletingStyle = false;
+        }
+    }
+
+    private async writeVerifiedSettings(settings: CustomStatusIconsSettings): Promise<void> {
+        const serialized = JSON.stringify(settings);
+        await this.saveData(JSON.parse(serialized));
+        const saved: unknown = await this.loadData();
+        if (JSON.stringify(saved) !== serialized) {
+            throw new Error('Saved settings could not be verified on disk.');
+        }
+    }
+
+    private enqueueSettingsSave(operation: () => Promise<void>): Promise<void> {
+        const saveOperation = this.settingsSaveQueue.then(operation);
         this.settingsSaveQueue = saveOperation.catch((error: unknown) => {
             console.error('[Typify] Failed to save settings:', error);
         });
-        await saveOperation;
+        return saveOperation;
     }
 
     getTargetProperties(): string[] {

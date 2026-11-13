@@ -166,6 +166,7 @@ export const fr = {
     'manage_styles_back': 'Retour ({section})',
     'delete_style_confirm': 'Supprimer « {name} » ?',
     'style_deleted': 'Style « {name} » supprimé.',
+    'style_delete_error': 'Impossible d’enregistrer la suppression.',
     'confirm_button': 'Confirmer',
     'scope_all': 'Général',
     'scope_show_all': 'Afficher tout',

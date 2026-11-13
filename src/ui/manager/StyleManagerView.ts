@@ -29,6 +29,7 @@ export class StyleManagerView {
     private filters!: StyleManagerFilters;
     private list!: StyleManagerList;
     private batchActions!: StyleManagerBatchActions;
+    private dismissDelete?: () => void;
 
     constructor(
         private containerEl: HTMLElement,
@@ -66,7 +67,7 @@ export class StyleManagerView {
             {
                 onEdit: (style, realIndex) => { this.callbacks.onEdit(style, realIndex); },
                 onDuplicate: (style) => { this.callbacks.onDuplicate(style); },
-                onDelete: (itemEl, realIndex) => { this.confirmDelete(itemEl, realIndex); },
+                onDelete: (itemEl, style, trigger) => { this.confirmDelete(itemEl, style, trigger); },
             }
         );
 
@@ -92,27 +93,34 @@ export class StyleManagerView {
         this.refreshList();
     }
 
-    private confirmDelete(itemEl: HTMLElement, realIndex: number): void {
-        const style = this.plugin.settings.statusStyles[realIndex];
-        if (!style) return;
-
-        showDeleteConfirmation(itemEl, style.name, realIndex, {
-            onConfirm: (index) => {
-                void (async () => {
-                    const deleted = this.plugin.settings.statusStyles[index];
-                    this.plugin.settings.statusStyles.splice(index, 1);
-                    await this.plugin.saveSettings({ rebuildStyles: true });
-                    if (deleted) {
-                        new Notice(t('style_deleted').replace('{name}', deleted.name));
-                    }
-                    this.refresh();
-                })();
-            },
-            onCancel: () => { /* confirmation element already removed itself */ }
+    private confirmDelete(itemEl: HTMLElement, style: StatusStyle, trigger: HTMLElement): void {
+        this.dismissDelete?.();
+        this.dismissDelete = showDeleteConfirmation(itemEl, style.name, trigger, () => {
+            void this.deleteStyle(style);
         });
     }
 
+    private async deleteStyle(style: StatusStyle): Promise<void> {
+        this.toolbar.focusSearch();
+        this.dismissDelete?.();
+        this.dismissDelete = undefined;
+        this.list.setDeletionPending(true);
+        let deleted: boolean;
+        try {
+            deleted = await this.plugin.deleteStyle(style);
+        } catch {
+            new Notice(t('style_delete_error'));
+            return;
+        } finally {
+            this.list.setDeletionPending(false);
+        }
+        if (this.toolbar.headerEl.isConnected) this.refresh();
+        if (deleted) new Notice(t('style_deleted').replace('{name}', () => style.name));
+    }
+
     private refreshList(): void {
+        this.dismissDelete?.();
+        this.dismissDelete = undefined;
         this.list.render(
             this.toolbar.getSearchFilter(),
             this.toolbar.selectedScope,

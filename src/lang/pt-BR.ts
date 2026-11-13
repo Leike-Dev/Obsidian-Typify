@@ -169,6 +169,7 @@ export const ptBR = {
     'manage_styles_back': 'Voltar ({section})',
     'delete_style_confirm': 'Excluir "{name}"?',
     'style_deleted': 'Estilo "{name}" excluído.',
+    'style_delete_error': 'Não foi possível salvar a exclusão.',
     'confirm_button': 'Confirmar',
     'scope_all': 'Geral',
     'scope_show_all': 'Mostrar todos',

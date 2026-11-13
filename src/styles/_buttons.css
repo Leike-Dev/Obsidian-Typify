@@ -28,7 +28,7 @@
 .typify-settings-container button.mod-cta,
 .typify-editor-modal button.mod-cta,
 .typify-palette-page button.mod-cta,
-.typify-manager-modal button.mod-cta,
+.typify-manager-modal button.mod-cta:not(.mod-destructive),
 .typify-favicon-modal button.mod-cta {
     background-color: var(--interactive-accent);
     color: var(--text-on-accent);
@@ -38,7 +38,7 @@
 .typify-settings-container button.mod-cta:hover,
 .typify-editor-modal button.mod-cta:hover,
 .typify-palette-page button.mod-cta:hover,
-.typify-manager-modal button.mod-cta:hover,
+.typify-manager-modal button.mod-cta:not(.mod-destructive):hover,
 .typify-favicon-modal button.mod-cta:hover {
     background-color: var(--interactive-accent-hover);
 }
@@ -60,16 +60,4 @@
 .typify-manager-modal button.mod-warning:hover,
 .typify-favicon-modal button.mod-warning:hover {
     background-color: var(--background-modifier-error-hover);
-}
-
-/* Destructive Buttons (inline delete confirmation) */
-.typify-manager-confirm button.mod-destructive {
-    background-color: var(--text-error);
-    color: var(--text-on-accent);
-    border: none;
-}
-
-.typify-manager-confirm button.mod-destructive:hover {
-    background-color: color-mix(in srgb, var(--text-error) 85%, black);
-    color: var(--text-on-accent);
 }

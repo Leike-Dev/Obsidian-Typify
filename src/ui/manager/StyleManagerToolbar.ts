@@ -57,6 +57,10 @@ export class StyleManagerToolbar {
         return this.searchComponent.getValue();
     }
 
+    focusSearch(): void {
+        this.searchComponent.inputEl.focus();
+    }
+
     /** Repopulates scope options from current settings and restores selection. */
     populateScopeOptions(): void {
         const selectEl = this.scopeDropdown.selectEl;

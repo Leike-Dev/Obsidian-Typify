@@ -166,6 +166,7 @@ export const zhCN = {
     'manage_styles_back': '返回（{section}）',
     'delete_style_confirm': '确定删除「{name}」？',
     'style_deleted': '样式「{name}」已删除。',
+    'style_delete_error': '无法保存删除操作。',
     'confirm_button': '确认',
     'scope_all': '所有属性',
     'scope_show_all': '全部显示',

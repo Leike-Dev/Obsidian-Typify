@@ -169,6 +169,7 @@ export const en = {
     'manage_styles_back': 'Back ({section})',
     'delete_style_confirm': 'Delete "{name}"?',
     'style_deleted': 'Style "{name}" deleted.',
+    'style_delete_error': 'Could not save the deletion.',
     'confirm_button': 'Confirm',
     'scope_all': 'Any property',
     'scope_show_all': 'Show all',
