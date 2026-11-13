@@ -26,6 +26,24 @@ body.is-phone .mod-settings .setting-item.typify-dropdown-header .setting-item-c
     justify-content: flex-end;
 }
 
+/* The native phone layout stacks the row, so the desktop flex bases must not set heights. */
+body.is-phone .setting-item.typify-target-property-setting > :is(.setting-item-info, .setting-item-control) {
+    flex: 0 0 auto;
+}
+
+body.is-mobile .typify-target-property-overflow {
+    align-self: center;
+}
+
+body.is-mobile .typify-manager-filter-chips .typify-sort-chip > span[aria-hidden="true"] {
+    display: flex;
+}
+
+/* Clip the color bars to the native list corners. The command modal keeps its own scroll. */
+:where(body.is-mobile) .typify-style-list > .setting-items {
+    overflow: hidden;
+}
+
 /* --------------------------------------------------------------------------
    Mobile Cards
    -------------------------------------------------------------------------- */
@@ -34,9 +52,12 @@ body.is-phone .mod-settings .setting-item.typify-dropdown-header .setting-item-c
    We use form-field backgrounds to make the cards visible, particularly in dark mode. */
 body.theme-dark.is-mobile .typify-fmt-card:not(:hover):not(.is-selected),
 body.theme-dark.is-mobile .typify-manager-item:not(:hover),
-body.theme-dark.is-mobile .typify-palette-preview-container,
 body.theme-dark.is-mobile .typify-swatch-add:not(:hover) {
     background: var(--background-modifier-form-field);
+}
+
+body.theme-dark.is-mobile .typify-palette-preview-container {
+    background: transparent;
 }
 
 body.is-mobile .typify-fmt-card.is-selected {
