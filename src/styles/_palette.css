@@ -59,7 +59,7 @@
 }
 
 .typify-saved-palettes .setting-items > .setting-item {
-    column-gap: var(--size-4-3);
+    gap: 0 var(--size-4-3);
 }
 
 .typify-saved-palettes .setting-items > .setting-item > .setting-item-info { min-width: 0; }
