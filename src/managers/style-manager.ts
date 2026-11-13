@@ -233,7 +233,9 @@ body .${className} {
         if (!styleEl || !styleEl.isConnected) {
             if (styleEl) styleEl.remove();
             // User-defined colors and icons require runtime CSS in each Obsidian window.
-            styleEl = doc.head.createEl('style', { attr: { id: 'typify-dynamic-styles' } });
+            styleEl = doc.createElement('style');
+            styleEl.id = 'typify-dynamic-styles';
+            doc.head.appendChild(styleEl);
             this.styleElements.set(doc, styleEl);
         }
         if (styleEl.textContent !== this.currentCss) {

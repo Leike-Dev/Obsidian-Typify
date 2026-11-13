@@ -73,17 +73,20 @@ test('runtime styles use the target document and update without recreating the e
         const elements = [];
         return {
             elements,
+            createElement(tagName) {
+                assert.equal(tagName, 'style');
+                return {
+                    id: '',
+                    isConnected: false,
+                    textContent: '',
+                    remove() {
+                        this.isConnected = false;
+                    },
+                };
+            },
             head: {
-                createEl(tagName, options) {
-                    assert.equal(tagName, 'style');
-                    const element = {
-                        id: options.attr.id,
-                        isConnected: true,
-                        textContent: '',
-                        remove() {
-                            this.isConnected = false;
-                        },
-                    };
+                appendChild(element) {
+                    element.isConnected = true;
                     elements.push(element);
                     return element;
                 },
